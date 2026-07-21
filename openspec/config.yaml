@@ -1,0 +1,36 @@
+schema: spec-driven
+
+context: |
+  Proyecto: Schedder — aplicación web de gestión de eventos a manera de agenda, con calendario.
+  Stack: Node.js (LTS 20+) + TypeScript, arquitectura MVC sobre Express.
+  UI: vistas renderizadas en servidor con Bootstrap 5 (tokens en docs/design/DESIGN.md).
+  Base de datos: MySQL 8.0.17 (local: puerto 3307) vía mysql2.
+  Issue tracker: ZenTao — ver docs/zentao-integration.md
+  ZenTao: solo planeación (alcance, criterios). Lo técnico en docs/ y OpenSpec.
+  Prefijos git: task-<id>
+  Idioma: español latino para documentación, artefactos OpenSpec, commits y tests humanos.
+  Código puro (identificadores, rutas HTTP, tablas/columnas SQL): inglés.
+
+  Specs del proyecto (SSOT técnico): leer al planificar o implementar:
+  - docs/base-standards.md — principios y reglas del proyecto
+  - docs/backend-standards.md — MVC, Express, MySQL, testing, seguridad
+  - docs/frontend-standards.md — vistas EJS, Bootstrap 5, tokens de diseño
+  - docs/design/DESIGN.md — SSOT visual (colores, tipografía, componentes)
+  - docs/design/ui-layout-contract.md — SSOT estructural de UI
+  - docs/data-model.md — modelo de datos (eventos, categorías)
+  - docs/api-spec.yml — contrato HTTP (OpenAPI 3.0)
+  - docs/documentation-standards.md — mantenimiento de docs
+  - docs/development_guide.md — setup local y arranque
+  - docs/workflow-ciclo-end-to-end.md — ciclo de trabajo
+  - docs/openspec-tasks-mandatory-steps.md — pasos obligatorios OpenSpec
+
+rules:
+  _global:
+    - Leer docs/base-standards.md antes de crear artefactos
+    - Escribir proposal, design, specs y tasks en español latino
+    - Commits y descripciones de tests en español latino; identificadores de código en inglés
+    - Para trabajo de backend, aplicar docs/backend-standards.md y docs/data-model.md
+    - Para trabajo de frontend, aplicar docs/frontend-standards.md, docs/design/DESIGN.md y docs/design/ui-layout-contract.md
+    - Mantener docs/api-spec.yml y docs/data-model.md consistentes con la implementación
+    - Tareas pequeñas (máx. ~2 h cada una)
+    - ZenTao aporta intención de negocio; no usar ZenTao como SSOT técnico

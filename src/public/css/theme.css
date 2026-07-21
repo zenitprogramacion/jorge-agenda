@@ -1,0 +1,121 @@
+:root {
+  --bs-primary: #004ac6;
+  --bs-primary-rgb: 0, 74, 198;
+  --bs-secondary: #505f76;
+  --bs-danger: #ba1a1a;
+  --bs-body-bg: #f7f9fb;
+  --bs-body-color: #191c1e;
+  --bs-border-color: #c3c6d7;
+  --bs-border-radius: 0.25rem;
+  --bs-border-radius-sm: 0.125rem;
+  --bs-border-radius-lg: 0.5rem;
+
+  --surface-page: #ffffff;
+  --surface-subtle: #f1f5f9;
+  --sidebar-width: 280px;
+  --header-height: 64px;
+  --container-padding: 24px;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  min-height: 100vh;
+}
+
+h1, h2, h3, .brand-link, .headline {
+  font-family: 'Manrope', sans-serif;
+}
+
+.brand-link {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--bs-primary);
+  letter-spacing: -0.01em;
+}
+
+.label-md {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 16px;
+}
+
+.app-header {
+  height: var(--header-height);
+  background: var(--surface-subtle);
+}
+
+.app-shell {
+  display: flex;
+  min-height: calc(100vh - var(--header-height));
+}
+
+.app-sidebar {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  background: var(--surface-subtle);
+  padding: var(--container-padding);
+}
+
+.app-main {
+  flex: 1;
+  background: var(--surface-page);
+  padding: var(--container-padding);
+}
+
+.app-sidebar .nav-link {
+  color: var(--bs-body-color);
+  border-radius: var(--bs-border-radius);
+  padding: 0.5rem 0.75rem;
+}
+
+.app-sidebar .nav-link.active {
+  background: color-mix(in srgb, var(--bs-primary) 10%, transparent);
+  color: var(--bs-primary);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--bs-primary);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--bs-border-radius);
+  border: 1px solid var(--bs-border-color);
+  font-size: 0.875rem;
+}
+
+.status-pill::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: #737686;
+}
+
+.status-pill.is-ok {
+  background: color-mix(in srgb, #16a34a 10%, white);
+  border-color: color-mix(in srgb, #16a34a 35%, white);
+}
+
+.status-pill.is-ok::before {
+  background: #16a34a;
+}
+
+.status-pill.is-warn {
+  background: color-mix(in srgb, #ea580c 10%, white);
+  border-color: color-mix(in srgb, #ea580c 35%, white);
+}
+
+.status-pill.is-warn::before {
+  background: #ea580c;
+}
+
+@media (max-width: 1279px) {
+  .app-sidebar {
+    display: none;
+  }
+}
