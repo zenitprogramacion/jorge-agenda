@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title><%= title %> · <%= brand %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="/css/theme.css" rel="stylesheet" />
+</head>
+<body>
+  <%- include('../partials/header', { brand }) %>
+
+  <div class="app-shell">
+    <%- include('../partials/sidebar', { activeNav: 'categories' }) %>
+
+    <main class="app-main">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <h1 class="headline mb-0">Categorías</h1>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-new-category">+ Nueva categoría</button>
+      </div>
+
+      <p class="body-md text-body-secondary mb-3">Administra nombres y colores. El color se elige de la paleta.</p>
+
+      <div class="category-list" id="category-list">
+        <% categories.forEach(function(cat) { %>
+          <div class="category-list-item" data-id="<%= cat.id %>" data-name="<%= cat.name %>" data-color="<%= cat.color %>">
+            <div class="d-flex align-items-center gap-3">
+              <span class="category-dot category-dot-lg" style="background: <%= cat.color %>" aria-hidden="true"></span>
+              <span class="body-md fw-semibold"><%= categoryLabels[cat.slug] || cat.name %></span>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-outline-secondary btn-sm btn-edit-category">Editar</button>
+              <button type="button" class="btn btn-outline-danger btn-sm btn-delete-category">Eliminar</button>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal fade" id="categoryModal" tabindex="-1" aria-labelledby="categoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <form id="category-form">
+          <div class="modal-header">
+            <h2 class="modal-title headline-sm" id="categoryModalLabel">Nueva categoría</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="category-id" value="" />
+            <div class="mb-3">
+              <label for="category-name" class="form-label">Nombre</label>
+              <input type="text" class="form-control" id="category-name" required maxlength="50" />
+            </div>
+            <fieldset class="mb-0">
+              <legend class="form-label">Color</legend>
+              <div class="color-palette" id="category-palette" role="radiogroup" aria-label="Paleta de colores">
+                <% palette.forEach(function(color, idx) { %>
+                  <label class="color-swatch">
+                    <input type="radio" name="categoryColor" value="<%= color %>" <%= idx === 0 ? 'checked' : '' %> />
+                    <span class="color-swatch-face" style="background: <%= color %>" title="<%= color %>"></span>
+                  </label>
+                <% }) %>
+              </div>
+            </fieldset>
+            <p class="text-danger small mt-3 mb-0 d-none" id="category-form-error" role="alert"></p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="confirmDeleteCategoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title headline-sm">Confirmar eliminación</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-0" id="confirm-delete-category-text">¿Seguro que deseas eliminar esta categoría?</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-danger" id="btn-confirm-delete-category">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/categories.js"></script>
+</body>
+</html>

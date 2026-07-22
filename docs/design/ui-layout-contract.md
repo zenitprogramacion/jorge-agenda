@@ -14,25 +14,27 @@ Modelo **Fixed-Fluid**: sidebar de ancho fijo + área principal fluida.
 │ Sidebar       │ Main (fluido)                            │
 │ (width: 280px)│  Toolbar: mes · < Hoy > · + Evento      │
 │               │  Leyenda categorías (siempre visible)   │
-│ - Navegación  │  Grid calendario                         │
-│               │                                          │
+│ - Calendario  │  Grid calendario                         │
+│ - Categorías  │                                          │
 └───────────────┴─────────────────────────────────────────┘
 ```
 
 - **Header** (`header_height: 64px`): marca Schedder.
-- **Sidebar** (`sidebar_width: 280px`, fondo `surface-subtle`): navegación secundaria. Colapsa/oculta en Compact Desktop.
-- **Main** (fondo `surface-page` blanco): toolbar del mes, **leyenda de categorías persistente**, grid del calendario. Padding `24px`.
+- **Sidebar** (`sidebar_width: 280px`, fondo `surface-subtle`): navegación (Calendario, Categorías). Colapsa/oculta en Compact Desktop.
+- **Main** (fondo `surface-page` blanco): toolbar del mes, **leyenda de categorías persistente**, grid del calendario — o la sección `/categories`. Padding `24px`.
 - Create/edit de eventos: **solo modal** (no páginas HTML separadas).
+- Gestión de categorías: **página `/categories`** con modal y paleta de colores.
 
 ## 2. Zonas y responsabilidades
 
 | Zona | Contenido | Notas |
 |------|-----------|-------|
 | Header | Marca | Siempre visible |
-| Sidebar | Navegación | Puede ocultarse en Compact |
-| Leyenda de categorías | Nombre ES + color (Trabajo, Social, Personal, Urgente) | **Siempre visible** en cualquier breakpoint; vive en `<main>`, no depende del sidebar |
-| Main / grid | Calendario + chips | Área fluida |
-| Overlay | Modal de evento + tooltip hover del chip | Level 3 |
+| Sidebar | Navegación (Calendario, Categorías) | Puede ocultarse en Compact |
+| Leyenda de categorías | Nombre + color de categorías existentes | **Siempre visible** en el calendario; vive en `<main>` |
+| Main / grid | Calendario + chips (incl. sin categoría) | Área fluida |
+| Main / categorías | Listado CRUD + paleta | Ruta `/categories` |
+| Overlay | Modal de evento / categoría + tooltip hover | Level 3 |
 
 ## 3. Patrones de página
 
@@ -44,12 +46,18 @@ Modelo **Fixed-Fluid**: sidebar de ancho fijo + área principal fluida.
 
 ### 3.2 Formulario de evento (modal)
 - Overlay (Level 3) desde “+ Evento”, clic en día vacío (prefill) o chip.
-- Campos: título, descripción, inicio, fin, día completo, ubicación, categoría.
+- Campos: título, descripción, inicio, fin, día completo, ubicación, categoría (**opcional**, incluye “Sin categoría”).
 - Acciones: Guardar, Cancelar; Eliminar (solo edición, con confirmación).
 - **Sin** rutas HTML de fallback create/edit.
 
-### 3.3 Estado vacío y errores
+### 3.3 Sección de categorías (`/categories`)
+- Listado de categorías con nombre y color.
+- Crear/editar vía modal: nombre + **swatches de paleta** (no color libre).
+- Eliminar con confirmación; bloqueo si hay eventos futuros; con solo pasados, eventos quedan sin categoría.
+
+### 3.4 Estado vacío y errores
 - Día sin eventos: celdas vacías consistentes.
+- Evento sin categoría: chip neutro (`event-chip-uncategorized`).
 - Error de carga: vista de error dentro de `<main>`.
 
 ## 4. Breakpoints estructurales

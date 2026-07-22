@@ -1,6 +1,7 @@
 import type { ResultSetHeader, RowDataPacket } from 'mysql2';
 import { pool } from '../config/db';
-import type { CategorySlug, EventInput, EventItem, EventWithCategory } from './types';
+import { UNCATEGORIZED_COLOR } from '../config/category-palette';
+import type { EventInput, EventItem, EventWithCategory } from './types';
 import { fromMysqlDateTime, toMysqlDateTime } from '../utils/datetime';
 
 interface EventRow extends RowDataPacket {
@@ -11,12 +12,12 @@ interface EventRow extends RowDataPacket {
   end_at: string;
   all_day: number;
   location: string | null;
-  category_id: number;
+  category_id: number | null;
   created_at: string;
   updated_at: string;
-  category_slug?: string;
-  category_color?: string;
-  category_name?: string;
+  category_slug?: string | null;
+  category_color?: string | null;
+  category_name?: string | null;
 }
 
 function mapEvent(row: EventRow): EventItem {
@@ -35,11 +36,14 @@ function mapEvent(row: EventRow): EventItem {
 }
 
 function mapEventWithCategory(row: EventRow): EventWithCategory {
+  const hasCategory = row.category_id != null && Boolean(row.category_slug);
   return {
     ...mapEvent(row),
-    categorySlug: row.category_slug as CategorySlug,
-    categoryColor: row.category_color ?? '#2563EB',
-    categoryName: row.category_name ?? '',
+    categorySlug: hasCategory ? (row.category_slug as string) : null,
+    categoryColor: hasCategory
+      ? (row.category_color ?? UNCATEGORIZED_COLOR)
+      : UNCATEGORIZED_COLOR,
+    categoryName: hasCategory ? (row.category_name ?? '') : '',
   };
 }
 
@@ -54,7 +58,7 @@ export async function findEventsInRange(
   let sql = `
     SELECT e.*, c.slug AS category_slug, c.color AS category_color, c.name AS category_name
     FROM events e
-    INNER JOIN categories c ON c.id = e.category_id
+    LEFT JOIN categories c ON c.id = e.category_id
     WHERE e.start_at <= ? AND e.end_at >= ?
   `;
   if (categoryId !== undefined) {
@@ -81,7 +85,7 @@ export async function findEventWithCategoryById(
   const [rows] = await pool.query<EventRow[]>(
     `SELECT e.*, c.slug AS category_slug, c.color AS category_color, c.name AS category_name
      FROM events e
-     INNER JOIN categories c ON c.id = e.category_id
+     LEFT JOIN categories c ON c.id = e.category_id
      WHERE e.id = ? LIMIT 1`,
     [id],
   );
@@ -101,7 +105,7 @@ export async function createEvent(input: EventInput): Promise<EventItem> {
       endAt,
       input.allDay ? 1 : 0,
       input.location ?? null,
-      input.categoryId,
+      input.categoryId ?? null,
     ],
   );
   const created = await findEventById(result.insertId);
@@ -129,7 +133,7 @@ export async function updateEvent(
       endAt,
       input.allDay ? 1 : 0,
       input.location ?? null,
-      input.categoryId,
+      input.categoryId ?? null,
       id,
     ],
   );

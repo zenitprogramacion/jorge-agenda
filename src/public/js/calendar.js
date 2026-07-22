@@ -73,7 +73,10 @@
     startTime.value = event.allDay ? '09:00' : event.startAt.slice(11, 16);
     endTime.value = event.allDay ? '10:00' : event.endAt.slice(11, 16);
     locationInput.value = event.location || '';
-    categoryInput.value = String(event.categoryId);
+    categoryInput.value =
+      event.categoryId == null || event.categoryId === ''
+        ? ''
+        : String(event.categoryId);
     deleteBtn.classList.remove('d-none');
     titleEl.textContent = 'Editar evento';
     toggleTimeInputs();
@@ -89,6 +92,7 @@
       ? `${endDate.value || startDate.value}T23:59:59`
       : `${endDate.value || startDate.value}T${endTime.value || '10:00'}:00`;
 
+    const categoryRaw = categoryInput.value;
     return {
       title: titleInput.value.trim(),
       description: descInput.value.trim() || null,
@@ -96,7 +100,7 @@
       endAt,
       allDay,
       location: locationInput.value.trim() || null,
-      categoryId: Number(categoryInput.value),
+      categoryId: categoryRaw === '' ? null : Number(categoryRaw),
     };
   }
 

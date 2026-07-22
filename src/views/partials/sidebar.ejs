@@ -1,6 +1,7 @@
 <aside class="app-sidebar border-end">
   <p class="label-md text-uppercase text-body-secondary mb-2">Navegación</p>
   <nav class="nav flex-column gap-1">
-    <a class="nav-link active" href="/">Calendario</a>
+    <a class="nav-link<%= (typeof activeNav === 'undefined' || activeNav === 'calendar') ? ' active' : '' %>" href="/">Calendario</a>
+    <a class="nav-link<%= (typeof activeNav !== 'undefined' && activeNav === 'categories') ? ' active' : '' %>" href="/categories">Categorías</a>
   </nav>
 </aside>

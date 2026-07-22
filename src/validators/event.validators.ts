@@ -18,6 +18,12 @@ const dateTimeInput = z
     }
   });
 
+/** Accept positive int, null, empty string, or omit → null */
+const optionalCategoryId = z.preprocess((value) => {
+  if (value === undefined || value === null || value === '') return null;
+  return value;
+}, z.coerce.number().int().positive().nullable());
+
 export const eventInputSchema = z
   .object({
     title: z.string().trim().min(1).max(150),
@@ -26,7 +32,7 @@ export const eventInputSchema = z
     endAt: dateTimeInput,
     allDay: z.boolean().optional().default(false),
     location: z.string().trim().max(150).nullable().optional(),
-    categoryId: z.coerce.number().int().positive(),
+    categoryId: optionalCategoryId.optional().default(null),
   })
   .superRefine((data, ctx) => {
     let start = data.startAt;

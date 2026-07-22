@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Schedder API
-  version: 0.1.0
+  version: 0.2.0
   description: |
     Contrato HTTP de Schedder (gestión de eventos tipo agenda con calendario).
     SSOT de endpoints. Mantener consistente con docs/data-model.md.
@@ -113,6 +113,58 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/Category' }
+    post:
+      tags: [categories]
+      summary: Crear una categoría
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CategoryInput' }
+      responses:
+        '201':
+          description: Categoría creada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Category' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+  /api/categories/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, format: int32 }
+    put:
+      tags: [categories]
+      summary: Actualizar una categoría
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CategoryInput' }
+      responses:
+        '200':
+          description: Categoría actualizada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Category' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [categories]
+      summary: Eliminar una categoría
+      description: |
+        Bloqueado (409) si hay eventos futuros (`end_at >= now`).
+        Si solo hay eventos pasados, se elimina y esos eventos quedan sin categoría.
+      responses:
+        '204': { description: Categoría eliminada }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Hay eventos futuros asociados
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
 components:
   schemas:
@@ -121,14 +173,21 @@ components:
       properties:
         id: { type: integer, format: int32, example: 1 }
         name: { type: string, example: Work }
-        slug:
-          type: string
-          enum: [work, social, personal, urgent]
-          example: work
+        slug: { type: string, example: work }
         color: { type: string, example: '#2563EB' }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
       required: [id, name, slug, color]
+
+    CategoryInput:
+      type: object
+      properties:
+        name: { type: string, maxLength: 50 }
+        color:
+          type: string
+          description: Hex de la paleta fija
+          example: '#2563EB'
+      required: [name, color]
 
     Event:
       type: object
@@ -140,7 +199,7 @@ components:
         endAt: { type: string, format: date-time, description: 'Fin (zona local de la app)' }
         allDay: { type: boolean, example: false }
         location: { type: string, nullable: true, example: 'Sala 3' }
-        categoryId: { type: integer, format: int32, example: 1 }
+        categoryId: { type: integer, format: int32, nullable: true, example: 1 }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
       required: [id, title, startAt, endAt, allDay, categoryId]
@@ -154,8 +213,8 @@ components:
         endAt: { type: string, format: date-time }
         allDay: { type: boolean, default: false }
         location: { type: string, nullable: true, maxLength: 150 }
-        categoryId: { type: integer, format: int32 }
-      required: [title, startAt, endAt, categoryId]
+        categoryId: { type: integer, format: int32, nullable: true }
+      required: [title, startAt, endAt]
 
     Error:
       type: object
