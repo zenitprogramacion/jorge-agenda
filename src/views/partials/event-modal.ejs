@@ -1,0 +1,85 @@
+<div class="modal fade" id="eventModal" tabindex="-1" aria-labelledby="eventModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="event-form">
+        <div class="modal-header">
+          <h2 class="modal-title headline-sm" id="eventModalLabel">Nuevo evento</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="event-id" name="id" value="" />
+          <div class="mb-3">
+            <label for="event-title" class="form-label">Título</label>
+            <input type="text" class="form-control" id="event-title" name="title" required maxlength="150" />
+          </div>
+          <div class="mb-3">
+            <label for="event-description" class="form-label">Descripción</label>
+            <textarea class="form-control" id="event-description" name="description" rows="2"></textarea>
+          </div>
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="event-all-day" name="allDay" />
+            <label class="form-check-label" for="event-all-day">Todo el día</label>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label for="event-start-date" class="form-label">Inicio</label>
+              <input type="date" class="form-control" id="event-start-date" required />
+            </div>
+            <div class="col-6">
+              <label for="event-start-time" class="form-label">Hora</label>
+              <input type="time" class="form-control" id="event-start-time" value="09:00" />
+            </div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label for="event-end-date" class="form-label">Fin</label>
+              <input type="date" class="form-control" id="event-end-date" required />
+            </div>
+            <div class="col-6">
+              <label for="event-end-time" class="form-label">Hora</label>
+              <input type="time" class="form-control" id="event-end-time" value="10:00" />
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="event-location" class="form-label">Ubicación</label>
+            <input type="text" class="form-control" id="event-location" name="location" maxlength="150" />
+          </div>
+          <div class="mb-0">
+            <label for="event-category" class="form-label">Categoría</label>
+            <select class="form-select" id="event-category" name="categoryId" required>
+              <% categories.forEach(function(cat) { %>
+                <option value="<%= cat.id %>"><%= categoryLabels[cat.slug] || cat.name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <p class="text-danger small mt-3 mb-0 d-none" id="event-form-error" role="alert"></p>
+        </div>
+        <div class="modal-footer justify-content-between">
+          <button type="button" class="btn btn-outline-danger d-none" id="btn-delete-event">Eliminar</button>
+          <div class="d-flex gap-2 ms-auto">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="btn-save-event">Guardar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title headline-sm">Confirmar eliminación</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-0">¿Seguro que deseas eliminar este evento? Esta acción no se puede deshacer.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="btn-confirm-delete">Eliminar</button>
+      </div>
+    </div>
+  </div>
+</div>

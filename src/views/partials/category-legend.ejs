@@ -1,0 +1,8 @@
+<ul class="list-unstyled category-legend category-legend-persistent mb-0 d-flex flex-wrap gap-3">
+  <% (typeof categories !== 'undefined' ? categories : []).forEach(function(cat) { %>
+    <li class="d-flex align-items-center gap-2">
+      <span class="category-dot" style="background: <%= cat.color %>" aria-hidden="true"></span>
+      <span class="body-sm"><%= (typeof categoryLabels !== 'undefined' && categoryLabels[cat.slug]) ? categoryLabels[cat.slug] : cat.name %></span>
+    </li>
+  <% }) %>
+</ul>

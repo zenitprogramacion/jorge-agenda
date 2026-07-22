@@ -50,8 +50,8 @@ Evento de la agenda mostrado en el calendario.
 | `id` | `INT UNSIGNED` | PK, AUTO_INCREMENT | Identificador |
 | `title` | `VARCHAR(150)` | NOT NULL | Título del evento |
 | `description` | `TEXT` | NULL | Detalle opcional |
-| `start_at` | `DATETIME` | NOT NULL | Inicio (UTC) |
-| `end_at` | `DATETIME` | NOT NULL | Fin (UTC) |
+| `start_at` | `DATETIME` | NOT NULL | Inicio (zona local de la app; wall-clock) |
+| `end_at` | `DATETIME` | NOT NULL | Fin (zona local de la app; wall-clock) |
 | `all_day` | `TINYINT(1)` | NOT NULL, DEFAULT 0 | Evento de día completo |
 | `location` | `VARCHAR(150)` | NULL | Lugar |
 | `category_id` | `INT UNSIGNED` | NOT NULL, FK → `categories.id` | Categoría |
@@ -65,7 +65,7 @@ Evento de la agenda mostrado en el calendario.
 Reglas de dominio (validar en service/model):
 - `end_at` debe ser **posterior o igual** a `start_at`.
 - Para `all_day = 1`, la hora se normaliza al inicio/fin del día.
-- Fechas se guardan en **UTC**; la conversión a zona local es responsabilidad de la vista.
+- Fechas se guardan y se muestran en la **misma zona horaria local** de la aplicación (`APP_TIMEZONE`, wall-clock en `DATETIME`). No se convierte a UTC al persistir.
 - `category_id` debe existir; borrar una categoría con eventos está restringido (`ON DELETE RESTRICT`).
 
 ## 3. Tipos en el código (TypeScript)

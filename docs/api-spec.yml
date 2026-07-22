@@ -25,12 +25,12 @@ paths:
         - name: from
           in: query
           required: true
-          description: Inicio del rango (ISO 8601, UTC)
+          description: Inicio del rango (ISO 8601, zona local de la app)
           schema: { type: string, format: date-time }
         - name: to
           in: query
           required: true
-          description: Fin del rango (ISO 8601, UTC)
+          description: Fin del rango (ISO 8601, zona local de la app)
           schema: { type: string, format: date-time }
         - name: categoryId
           in: query
@@ -136,8 +136,8 @@ components:
         id: { type: integer, format: int32, example: 10 }
         title: { type: string, example: 'Reunión de planeación' }
         description: { type: string, nullable: true }
-        startAt: { type: string, format: date-time, description: 'Inicio (UTC)' }
-        endAt: { type: string, format: date-time, description: 'Fin (UTC)' }
+        startAt: { type: string, format: date-time, description: 'Inicio (zona local de la app)' }
+        endAt: { type: string, format: date-time, description: 'Fin (zona local de la app)' }
         allDay: { type: boolean, example: false }
         location: { type: string, nullable: true, example: 'Sala 3' }
         categoryId: { type: integer, format: int32, example: 1 }

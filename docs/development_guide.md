@@ -44,6 +44,9 @@ DB_PORT=3307
 DB_USER=root
 DB_PASSWORD=root
 DB_NAME=schedder
+
+# Zona horaria local de la app (UI y DATETIME en MySQL usan la misma; no se guarda UTC)
+APP_TIMEZONE=America/Mexico_City
 ```
 
 Publicar un `.env.example` (sin secretos) con las mismas claves para el equipo.
@@ -66,18 +69,20 @@ npm run dev
 # App disponible en http://localhost:3000
 ```
 
-> Los scripts (`db:migrate`, `db:seed`, `dev`, `build`, `start`, `test`) se definen en `package.json` cuando se implemente el arranque del proyecto. Este documento fija los **nombres y contratos** esperados.
+Los scripts están definidos en `package.json` (`dev`, `build`, `start`, `test`, `db:migrate`, `db:seed`).
 
-## 5. Scripts esperados (`package.json`)
+## 5. Scripts (`package.json`)
 
 | Script | Propósito |
 |--------|-----------|
-| `dev` | Servidor con recarga en caliente (ts + nodemon/tsx) |
+| `dev` | Servidor con recarga en caliente (`tsx watch`) |
 | `build` | Compilar TypeScript a `dist/` |
 | `start` | Ejecutar la build de producción |
 | `test` | Correr la suite (`vitest`) |
-| `db:migrate` | Aplicar migraciones SQL en orden |
-| `db:seed` | Insertar datos semilla |
+| `db:migrate` | Aplicar migraciones SQL en orden (`scripts/db-migrate.mjs`) |
+| `db:seed` | Insertar datos semilla (`scripts/db-seed.mjs`) |
+
+Zona horaria: `APP_TIMEZONE` (p. ej. `America/Mexico_City`). Las fechas de eventos se muestran y se guardan en esa zona local (wall-clock en `DATETIME`), sin convertir a UTC.
 
 ## 6. Testing
 

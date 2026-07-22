@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { showHome } from '../controllers/home.controller';
+import { showCalendar } from '../controllers/calendar.controller';
 
 export const homeRouter = Router();
 
-homeRouter.get('/', showHome);
+homeRouter.get('/', showCalendar);

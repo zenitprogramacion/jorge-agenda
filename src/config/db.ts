@@ -9,6 +9,8 @@ export const pool = mysql.createPool({
   database: env.dbName,
   waitForConnections: true,
   connectionLimit: 5,
+  dateStrings: true,
+  timezone: 'local',
 });
 
 export async function pingDatabase(): Promise<boolean> {

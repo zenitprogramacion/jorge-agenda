@@ -50,7 +50,7 @@ Reglas:
 - **Siempre** consultas parametrizadas (`?`), nunca concatenar valores en el SQL.
 - Nombres de tablas y columnas en inglés, `snake_case`, tablas en plural (`events`, `categories`).
 - Timestamps `created_at` / `updated_at` en cada tabla persistente.
-- Fechas de evento almacenadas en UTC (`DATETIME`); la conversión de zona horaria ocurre en la capa de presentación.
+- Fechas de evento almacenadas como wall-clock en zona local de la app (`DATETIME` + `APP_TIMEZONE`); UI y BD usan la misma zona (sin convertir a UTC al guardar).
 - Migraciones como archivos SQL versionados en `db/migrations/` con prefijo numérico ordenado (`001_create_categories.sql`, `002_create_events.sql`). Nunca editar una migración ya aplicada; crear una nueva.
 
 Ejemplo de patrón de model:
