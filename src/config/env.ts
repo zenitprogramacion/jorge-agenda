@@ -18,4 +18,5 @@ export const env = {
   dbUser: required('DB_USER', 'root'),
   dbPassword: required('DB_PASSWORD', 'root'),
   dbName: required('DB_NAME', 'schedder'),
+  appTimezone: required('APP_TIMEZONE', 'America/Mexico_City'),
 } as const;

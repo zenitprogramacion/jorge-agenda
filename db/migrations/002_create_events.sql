@@ -1,0 +1,18 @@
+CREATE TABLE IF NOT EXISTS events (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  title VARCHAR(150) NOT NULL,
+  description TEXT NULL,
+  start_at DATETIME NOT NULL,
+  end_at DATETIME NOT NULL,
+  all_day TINYINT(1) NOT NULL DEFAULT 0,
+  location VARCHAR(150) NULL,
+  category_id INT UNSIGNED NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_events_start_at (start_at),
+  KEY idx_events_category_id (category_id),
+  CONSTRAINT fk_events_category
+    FOREIGN KEY (category_id) REFERENCES categories (id)
+    ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

@@ -14,7 +14,12 @@
   <%- include('partials/header') %>
 
   <div class="app-shell">
-    <%- include('partials/sidebar') %>
+    <aside class="app-sidebar border-end">
+      <p class="label-md text-uppercase text-body-secondary mb-2">Navegación</p>
+      <nav class="nav flex-column gap-1">
+        <a class="nav-link" href="/">Calendario</a>
+      </nav>
+    </aside>
 
     <main class="app-main">
       <h1 class="headline mb-2">Error <%= status %></h1>

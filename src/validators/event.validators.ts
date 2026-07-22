@@ -1,0 +1,65 @@
+import { z } from 'zod';
+import {
+  compareMysqlDateTime,
+  endOfDay,
+  startOfDay,
+  toMysqlDateTime,
+} from '../utils/datetime';
+
+const dateTimeInput = z
+  .string()
+  .min(1)
+  .transform((value, ctx) => {
+    try {
+      return toMysqlDateTime(value);
+    } catch {
+      ctx.addIssue({ code: 'custom', message: 'Fecha/hora inválida' });
+      return z.NEVER;
+    }
+  });
+
+export const eventInputSchema = z
+  .object({
+    title: z.string().trim().min(1).max(150),
+    description: z.string().trim().max(5000).nullable().optional(),
+    startAt: dateTimeInput,
+    endAt: dateTimeInput,
+    allDay: z.boolean().optional().default(false),
+    location: z.string().trim().max(150).nullable().optional(),
+    categoryId: z.coerce.number().int().positive(),
+  })
+  .superRefine((data, ctx) => {
+    let start = data.startAt;
+    let end = data.endAt;
+    if (data.allDay) {
+      const startDay = start.slice(0, 10);
+      const endDay = end.slice(0, 10);
+      start = startOfDay(startDay);
+      end = endOfDay(endDay);
+    }
+    if (compareMysqlDateTime(end, start) < 0) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['endAt'],
+        message: 'La fecha/hora de fin debe ser posterior o igual al inicio',
+      });
+    }
+  })
+  .transform((data) => {
+    if (!data.allDay) return data;
+    const startDay = data.startAt.slice(0, 10);
+    const endDay = data.endAt.slice(0, 10);
+    return {
+      ...data,
+      startAt: startOfDay(startDay),
+      endAt: endOfDay(endDay),
+    };
+  });
+
+export const eventRangeQuerySchema = z.object({
+  from: dateTimeInput,
+  to: dateTimeInput,
+  categoryId: z.coerce.number().int().positive().optional(),
+});
+
+export type ParsedEventInput = z.infer<typeof eventInputSchema>;
