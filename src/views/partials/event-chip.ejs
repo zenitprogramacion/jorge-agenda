@@ -1,0 +1,32 @@
+<%
+  const descText = (ev.description && String(ev.description).trim())
+    ? String(ev.description).trim()
+    : 'Sin descripción';
+  const startTime = ev.startAt.slice(11, 16);
+  const endTime = ev.endAt.slice(11, 16);
+  const timeLabel = ev.allDay
+    ? 'Todo el día'
+    : ('Inicio: ' + startTime + ' · Fin: ' + endTime);
+%>
+<button
+  type="button"
+  class="event-chip<%= ev.categoryId == null ? ' event-chip-uncategorized' : '' %>"
+  style="--chip-color: <%= ev.categoryColor %>"
+  data-event-id="<%= ev.id %>"
+  data-description="<%= descText.replace(/"/g, '&quot;') %>"
+  data-start="<%= ev.allDay ? '' : startTime %>"
+  data-end="<%= ev.allDay ? '' : endTime %>"
+  data-all-day="<%= ev.allDay ? '1' : '0' %>"
+  aria-describedby="tip-<%= ev.id %>"
+>
+  <span class="event-chip-title"><%= ev.title %></span>
+  <% if (!ev.allDay) { %>
+    <span class="event-chip-time"><%= startTime %></span>
+  <% } else { %>
+    <span class="event-chip-time">Todo el día</span>
+  <% } %>
+  <span class="event-chip-tooltip" id="tip-<%= ev.id %>" role="tooltip">
+    <span class="event-chip-tooltip-desc"><%= descText %></span>
+    <span class="event-chip-tooltip-time"><%= timeLabel %></span>
+  </span>
+</button>

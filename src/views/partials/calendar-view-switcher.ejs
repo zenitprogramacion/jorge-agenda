@@ -1,0 +1,17 @@
+<div class="btn-group calendar-view-switcher" role="group" aria-label="Modo de vista">
+  <a
+    class="btn btn-sm <%= view === 'day' ? 'btn-primary' : 'btn-outline-secondary' %>"
+    href="<%= hrefs.day %>"
+    <%= view === 'day' ? 'aria-current="page"' : '' %>
+  >Día</a>
+  <a
+    class="btn btn-sm <%= view === 'week' ? 'btn-primary' : 'btn-outline-secondary' %>"
+    href="<%= hrefs.week %>"
+    <%= view === 'week' ? 'aria-current="page"' : '' %>
+  >Semana</a>
+  <a
+    class="btn btn-sm <%= view === 'month' ? 'btn-primary' : 'btn-outline-secondary' %>"
+    href="<%= hrefs.month %>"
+    <%= view === 'month' ? 'aria-current="page"' : '' %>
+  >Mes</a>
+</div>

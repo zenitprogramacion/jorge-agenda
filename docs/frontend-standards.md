@@ -188,6 +188,7 @@ src/views/
 ├── partials/
 │   ├── header.ejs
 │   ├── sidebar.ejs
+│   ├── calendar-toolbar.ejs
 │   └── event-chip.ejs
 ├── calendar/
 │   ├── month.ejs
