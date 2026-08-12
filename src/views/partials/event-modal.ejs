@@ -46,7 +46,8 @@
           </div>
           <div class="mb-0">
             <label for="event-category" class="form-label">Categoría</label>
-            <select class="form-select" id="event-category" name="categoryId" required>
+            <select class="form-select" id="event-category" name="categoryId">
+              <option value="">Sin categoría</option>
               <% categories.forEach(function(cat) { %>
                 <option value="<%= cat.id %>"><%= categoryLabels[cat.slug] || cat.name %></option>
               <% }) %>

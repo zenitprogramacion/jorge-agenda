@@ -15,7 +15,7 @@ function toApiEvent(event: {
   endAt: string;
   allDay: boolean;
   location: string | null;
-  categoryId: number;
+  categoryId: number | null;
   createdAt: string;
   updatedAt: string;
 }) {
@@ -33,6 +33,21 @@ function toApiEvent(event: {
     createdAt: event.createdAt,
     updatedAt: event.updatedAt,
   };
+}
+
+async function assertCategoryIfPresent(
+  categoryId: number | null | undefined,
+  res: Response,
+): Promise<boolean> {
+  if (categoryId == null) return true;
+  const category = await findCategoryById(categoryId);
+  if (!category) {
+    res.status(400).json({
+      error: { code: 'VALIDATION_ERROR', message: 'La categoría no existe' },
+    });
+    return false;
+  }
+  return true;
 }
 
 export async function listEvents(req: Request, res: Response, next: NextFunction) {
@@ -89,13 +104,7 @@ export async function createEvent(req: Request, res: Response, next: NextFunctio
       });
       return;
     }
-    const category = await findCategoryById(parsed.data.categoryId);
-    if (!category) {
-      res.status(400).json({
-        error: { code: 'VALIDATION_ERROR', message: 'La categoría no existe' },
-      });
-      return;
-    }
+    if (!(await assertCategoryIfPresent(parsed.data.categoryId, res))) return;
     const created = await eventModel.createEvent(parsed.data);
     res.status(201).json(toApiEvent(created));
   } catch (err) {
@@ -122,13 +131,7 @@ export async function updateEvent(req: Request, res: Response, next: NextFunctio
       });
       return;
     }
-    const category = await findCategoryById(parsed.data.categoryId);
-    if (!category) {
-      res.status(400).json({
-        error: { code: 'VALIDATION_ERROR', message: 'La categoría no existe' },
-      });
-      return;
-    }
+    if (!(await assertCategoryIfPresent(parsed.data.categoryId, res))) return;
     const updated = await eventModel.updateEvent(id, parsed.data);
     if (!updated) {
       res.status(404).json({

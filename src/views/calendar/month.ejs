@@ -14,7 +14,7 @@
   <%- include('../partials/header', { brand }) %>
 
   <div class="app-shell">
-    <%- include('../partials/sidebar') %>
+    <%- include('../partials/sidebar', { activeNav: 'calendar' }) %>
 
     <main class="app-main">
       <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
@@ -64,7 +64,7 @@
                     %>
                     <button
                       type="button"
-                      class="event-chip"
+                      class="event-chip<%= ev.categoryId == null ? ' event-chip-uncategorized' : '' %>"
                       style="--chip-color: <%= ev.categoryColor %>"
                       data-event-id="<%= ev.id %>"
                       data-description="<%= descText.replace(/"/g, '&quot;') %>"

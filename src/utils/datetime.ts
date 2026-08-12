@@ -51,6 +51,16 @@ export function todayYmd(): string {
   return ymdFromParts(now.getFullYear(), now.getMonth() + 1, now.getDate());
 }
 
+/** Current wall-clock as MySQL DATETIME (process local / APP_TIMEZONE). */
+export function nowMysqlDateTime(): string {
+  const now = new Date();
+  const ymd = ymdFromParts(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const ss = String(now.getSeconds()).padStart(2, '0');
+  return `${ymd} ${hh}:${mm}:${ss}`;
+}
+
 export function daysInMonth(year: number, month: number): number {
   return new Date(year, month, 0).getDate();
 }

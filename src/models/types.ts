@@ -1,4 +1,4 @@
-export type CategorySlug = 'work' | 'social' | 'personal' | 'urgent';
+export type CategorySlug = string;
 
 export interface Category {
   id: number;
@@ -7,6 +7,11 @@ export interface Category {
   color: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface CategoryInput {
+  name: string;
+  color: string;
 }
 
 export interface EventItem {
@@ -19,7 +24,7 @@ export interface EventItem {
   endAt: string;
   allDay: boolean;
   location: string | null;
-  categoryId: number;
+  categoryId: number | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -31,11 +36,11 @@ export interface EventInput {
   endAt: string;
   allDay?: boolean;
   location?: string | null;
-  categoryId: number;
+  categoryId?: number | null;
 }
 
 export interface EventWithCategory extends EventItem {
-  categorySlug: CategorySlug;
+  categorySlug: CategorySlug | null;
   categoryColor: string;
   categoryName: string;
 }

@@ -95,7 +95,7 @@ h1, h2, h3, .display, .headline { font-family: 'Manrope', sans-serif; }
 | `outline` | `#737686` | token propio | bordes secundarios |
 | `outline-variant` | `#c3c6d7` | `--bs-border-color` | `border`, `border-*` |
 
-**Categorías de evento** (fijas; no reasignar):
+**Categorías de evento** (colores base DESIGN; la UI permite más desde la paleta en `category-palette.ts`):
 
 | Categoría | Token / valor | Variable CSS | Uso en vistas |
 |-----------|---------------|--------------|---------------|
@@ -103,6 +103,8 @@ h1, h2, h3, .display, .headline { font-family: 'Manrope', sans-serif; }
 | Social | `#16A34A` | `--event-social` | idem |
 | Personal | `#EA580C` | `--event-personal` | idem |
 | Urgent | `#DC2626` | `--event-urgent` | idem |
+| (custom / paleta) | allowlist en `src/config/category-palette.ts` | inline `--chip-color` | swatches + chips |
+| Sin categoría | `#64748B` | neutro | `.event-chip-uncategorized` |
 
 ### 2.3 Equivalencia: tipografía
 

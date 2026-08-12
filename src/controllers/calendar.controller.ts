@@ -71,6 +71,7 @@ export async function showCalendar(req: Request, res: Response, next: NextFuncti
     res.render('calendar/month', {
       title: 'Calendario',
       brand: 'Schedder',
+      activeNav: 'calendar',
       year,
       month,
       monthLabel: `${monthNames[month - 1]} ${year}`,
