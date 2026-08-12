@@ -33,4 +33,12 @@
 ## 5. Cierre
 
 - [x] 5.1 Revisar criterios de aceptación ZenTao task-229 contra la implementación
-- [ ] 5.2 Commit con prefijo `task-229:` (cuando el usuario lo pida) y dejar listo para PR
+- [x] 5.2 Commit con prefijo `task-229:` (cuando el usuario lo pida) y dejar listo para PR
+
+## 6. Fix: reubicar selector de modo (leyenda / arriba del calendario)
+
+- [x] 6.1 Quitar el `calendar-view-switcher` de la toolbar principal; dejar en toolbar solo periodo + nav + Hoy + “+ Evento”
+- [x] 6.2 Colocar el selector Día | Semana | Mes en la fila de `category-legend-bar`: derecha, a la altura del label “Categorías”, justo arriba del contenido del calendario; aplicar en month/week/day (partial compartido si aplica)
+- [x] 6.3 Ajustar estilos en `theme.css` para esa fila (leyenda izquierda / switcher derecha) sin romper responsive
+- [x] 6.4 Actualizar `docs/design/ui-layout-contract.md` con la nueva colocación del selector
+- [x] 6.5 Smoke rápido: cambio de modo sigue conservando `date`; selector visible en las tres vistas en la nueva posición

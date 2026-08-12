@@ -19,23 +19,6 @@
         aria-label="Resultados de búsqueda"
       ></div>
     </div>
-    <div class="btn-group calendar-view-switcher" role="group" aria-label="Modo de vista">
-      <a
-        class="btn btn-sm <%= view === 'day' ? 'btn-primary' : 'btn-outline-secondary' %>"
-        href="<%= hrefs.day %>"
-        <%= view === 'day' ? 'aria-current="page"' : '' %>
-      >Día</a>
-      <a
-        class="btn btn-sm <%= view === 'week' ? 'btn-primary' : 'btn-outline-secondary' %>"
-        href="<%= hrefs.week %>"
-        <%= view === 'week' ? 'aria-current="page"' : '' %>
-      >Semana</a>
-      <a
-        class="btn btn-sm <%= view === 'month' ? 'btn-primary' : 'btn-outline-secondary' %>"
-        href="<%= hrefs.month %>"
-        <%= view === 'month' ? 'aria-current="page"' : '' %>
-      >Mes</a>
-    </div>
     <a class="btn btn-outline-secondary btn-sm" href="<%= hrefs.prev %>" aria-label="Periodo anterior">&lt;</a>
     <a class="btn btn-outline-secondary btn-sm" href="<%= hrefs.today %>">Hoy</a>
     <a class="btn btn-outline-secondary btn-sm" href="<%= hrefs.next %>" aria-label="Periodo siguiente">&gt;</a>

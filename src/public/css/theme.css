@@ -241,8 +241,19 @@ h1, h2, h3, .brand-link, .headline, .headline-sm {
 }
 
 .category-legend-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
   padding: 0.75rem 0;
   border-bottom: 1px solid var(--bs-border-color);
+}
+
+.category-legend-bar-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
 }
 
 .category-legend-persistent {
@@ -536,6 +547,6 @@ h1, h2, h3, .brand-link, .headline, .headline-sm {
 
   /* Leyenda de categorías permanece visible en Compact */
   .category-legend-bar {
-    display: block;
+    display: flex;
   }
 }

@@ -17,12 +17,9 @@
     <%- include('../partials/sidebar', { activeNav: 'calendar' }) %>
 
     <main class="app-main">
-      <%- include('../partials/calendar-toolbar', { view, periodLabel, hrefs, date }) %>
+      <%- include('../partials/calendar-toolbar', { periodLabel, hrefs, date }) %>
 
-      <div class="category-legend-bar mb-3" aria-label="Leyenda de categorías">
-        <p class="label-md text-uppercase text-body-secondary mb-2">Categorías</p>
-        <%- include('../partials/category-legend', { categories, categoryLabels }) %>
-      </div>
+      <%- include('../partials/category-legend-bar', { view, hrefs, categories, categoryLabels }) %>
 
       <div class="calendar-list-week" role="list" aria-label="Calendario semanal">
         <% weekDays.forEach(function(dayYmd, idx) { %>

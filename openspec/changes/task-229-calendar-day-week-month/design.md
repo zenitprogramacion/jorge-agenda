@@ -79,3 +79,17 @@ Schedder ya tiene calendario SSR (EJS) con **vista de mes**, navegación `?year=
 ## Open Questions
 
 - Ninguna bloqueante (PO cerró: día activo, sesión, listado sin franjas).
+
+### Corrección de Ruta (Fix)
+
+**Motivo:** El selector Día | Semana | Mes quedó en la toolbar principal (junto a navegación y “+ Evento”). El PO pide reubicarlo: **justo arriba del calendario, a la derecha, a la altura de la descripción/etiqueta “Categorías”** de la leyenda.
+
+**Estrategia nueva:**
+1. La toolbar superior conserva solo: título de periodo (`periodLabel`), anterior / Hoy / siguiente, y “+ Evento”.
+2. El `calendar-view-switcher` (Día | Semana | Mes) sale de `calendar-toolbar.ejs` (o deja de renderizarse ahí).
+3. En la barra de leyenda (`category-legend-bar`), misma fila visual: izquierda = etiqueta “Categorías” + chips de leyenda; derecha = selector de modo, alineado con la altura del label “Categorías”, inmediatamente encima del grid/listado del calendario.
+4. Aplicar el mismo layout en `month.ejs`, `week.ejs` y `day.ejs` (partial compartido si reduce duplicación).
+5. Actualizar `docs/design/ui-layout-contract.md` (y CSS mínimo si hace falta) para reflejar la nueva colocación.
+6. No cambia la lógica de query `view`+`date`, ni las vistas día/semana/mes en sí.
+
+**Qué queda inválido del diseño previo:** la decisión §5 / Goals de “selector en la toolbar” junto a nav; el selector vive en la fila de leyenda, no en la toolbar de periodo.

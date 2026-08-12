@@ -12,8 +12,8 @@ Modelo **Fixed-Fluid**: sidebar de ancho fijo + área principal fluida.
 │  [logo]                                    [Calendario] │
 ├───────────────┬─────────────────────────────────────────┤
 │ Sidebar       │ Main (fluido)                            │
-│ (width: 280px)│  Toolbar: Día|Semana|Mes · < Hoy > · +  │
-│               │  Leyenda categorías (siempre visible)   │
+│ (width: 280px)│  Toolbar: periodo · < Hoy > · + Evento  │
+│               │  Categorías (izq) · Día|Semana|Mes (der)│
 │ - Calendario  │  Vista activa (mes / semana / día)      │
 │ - Categorías  │                                          │
 └───────────────┴─────────────────────────────────────────┘
@@ -21,7 +21,7 @@ Modelo **Fixed-Fluid**: sidebar de ancho fijo + área principal fluida.
 
 - **Header** (`header_height: 64px`): marca Schedder.
 - **Sidebar** (`sidebar_width: 280px`, fondo `surface-subtle`): navegación (Calendario, Categorías). Colapsa/oculta en Compact Desktop.
-- **Main** (fondo `surface-page` blanco): toolbar con **selector de modo** (Día | Semana | Mes), navegación de periodo, **leyenda de categorías persistente**, contenido según modo — o la sección `/categories`. Padding `24px`.
+- **Main** (fondo `surface-page` blanco): toolbar de periodo (navegación + “+ Evento”), **fila de leyenda** con categorías a la izquierda y **selector de modo** (Día | Semana | Mes) a la derecha a la altura del label “Categorías”, luego el contenido según modo — o la sección `/categories`. Padding `24px`.
 - Estado de vista: query `?view=month|week|day&date=YYYY-MM-DD` (sesión/URL; no preferencia persistente entre aperturas).
 - Create/edit de eventos: **solo modal** (no páginas HTML separadas).
 - Gestión de categorías: **página `/categories`** con modal y paleta de colores.
@@ -32,7 +32,7 @@ Modelo **Fixed-Fluid**: sidebar de ancho fijo + área principal fluida.
 |------|-----------|-------|
 | Header | Marca | Siempre visible |
 | Sidebar | Navegación (Calendario, Categorías) | Puede ocultarse en Compact |
-| Leyenda de categorías | Nombre + color de categorías existentes | **Siempre visible** en el calendario; vive en `<main>` |
+| Leyenda de categorías | Nombre + color + **selector Día\|Semana\|Mes** (derecha, altura del label) | **Siempre visible** en el calendario; vive en `<main>`, justo arriba de la vista |
 | Main / calendario | Vista mes (grid), semana o día (listados) + chips | Área fluida; modo vía query `view`+`date` |
 | Main / categorías | Listado CRUD + paleta | Ruta `/categories` |
 | Overlay | Modal de evento / categoría + tooltip hover | Level 3 |
@@ -40,7 +40,7 @@ Modelo **Fixed-Fluid**: sidebar de ancho fijo + área principal fluida.
 ## 3. Patrones de página
 
 ### 3.1 Vista de calendario (Mes / Semana / Día)
-- **Selector de modo** en toolbar: Día | Semana | Mes. Al cambiar de modo se conserva el **día activo** (`date`).
+- **Selector de modo** (Día | Semana | Mes): en la fila de la leyenda de categorías, **derecha**, a la altura del label “Categorías”, justo arriba del grid/listado. No vive en la toolbar de periodo. Al cambiar de modo se conserva el **día activo** (`date`).
 - **Mes:** grid con gutter de "borde interno" de `1px`. Celdas con altura mínima consistente; "hoy" con tint azul sutil.
 - **Semana:** columnas o secciones por día (lunes–domingo) con eventos **listados/agrupados** (sin franjas horarias / timeline).
 - **Día:** listado de eventos del día activo (sin franjas horarias / timeline).

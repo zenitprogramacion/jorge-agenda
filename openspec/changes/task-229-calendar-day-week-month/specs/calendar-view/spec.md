@@ -1,7 +1,11 @@
 ## ADDED Requirements
 
 ### Requirement: Selector de modo día, semana y mes
-El sistema SHALL permitir al usuario elegir entre tres modos de visualización del calendario: día, semana y mes, desde la interfaz del calendario (toolbar). El modo elegido SHALL reflejarse en la URL o estado de la sesión de navegación; el sistema SHALL NOT persistir el modo entre aperturas distintas de la aplicación (p. ej. no localStorage obligatorio).
+El sistema SHALL permitir al usuario elegir entre tres modos de visualización del calendario: día, semana y mes. El selector SHALL estar en el área principal del calendario, **justo arriba del contenido del calendario (grid o listado), alineado a la derecha a la altura de la etiqueta/descripción de la leyenda de categorías** (no en la toolbar de periodo junto a navegación / “+ Evento”). El modo elegido SHALL reflejarse en la URL o estado de la sesión de navegación; el sistema SHALL NOT persistir el modo entre aperturas distintas de la aplicación (p. ej. no localStorage obligatorio).
+
+#### Scenario: Ubicación del selector
+- **WHEN** el usuario mira la pantalla del calendario en cualquier modo
+- **THEN** ve el selector Día | Semana | Mes a la derecha, en la misma franja vertical que la descripción de categorías, inmediatamente encima del calendario
 
 #### Scenario: Cambiar a semana
 - **WHEN** el usuario elige el modo semana
