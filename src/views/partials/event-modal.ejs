@@ -44,15 +44,27 @@
             <label for="event-location" class="form-label">Ubicación</label>
             <input type="text" class="form-control" id="event-location" name="location" maxlength="150" />
           </div>
-          <div class="mb-0">
-            <label for="event-category" class="form-label">Categoría</label>
-            <select class="form-select" id="event-category" name="categoryId">
-              <option value="">Sin categoría</option>
+          <fieldset class="mb-0">
+            <legend class="form-label">Categoría</legend>
+            <div class="category-choice-chips" role="radiogroup" aria-label="Categoría">
+              <label class="category-choice-chip">
+                <input type="radio" name="eventCategory" value="" checked />
+                <span class="category-choice-chip-face">
+                  <span class="category-dot" style="background: #64748B" aria-hidden="true"></span>
+                  <span>Sin categoría</span>
+                </span>
+              </label>
               <% categories.forEach(function(cat) { %>
-                <option value="<%= cat.id %>"><%= categoryLabels[cat.slug] || cat.name %></option>
+                <label class="category-choice-chip">
+                  <input type="radio" name="eventCategory" value="<%= cat.id %>" />
+                  <span class="category-choice-chip-face">
+                    <span class="category-dot" style="background: <%= cat.color %>" aria-hidden="true"></span>
+                    <span><%= categoryLabels[cat.slug] || cat.name %></span>
+                  </span>
+                </label>
               <% }) %>
-            </select>
-          </div>
+            </div>
+          </fieldset>
           <p class="text-danger small mt-3 mb-0 d-none" id="event-form-error" role="alert"></p>
         </div>
         <div class="modal-footer justify-content-between">

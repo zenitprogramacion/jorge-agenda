@@ -1,0 +1,44 @@
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+  <h1 class="headline mb-0"><%= periodLabel %></h1>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <div class="event-search position-relative">
+      <label class="visually-hidden" for="event-search-input">Buscar eventos</label>
+      <input
+        type="search"
+        id="event-search-input"
+        class="form-control form-control-sm event-search-input"
+        placeholder="Buscar eventos…"
+        autocomplete="off"
+        aria-controls="event-search-results"
+        aria-expanded="false"
+      />
+      <div
+        id="event-search-results"
+        class="event-search-results d-none"
+        role="listbox"
+        aria-label="Resultados de búsqueda"
+      ></div>
+    </div>
+    <div class="btn-group calendar-view-switcher" role="group" aria-label="Modo de vista">
+      <a
+        class="btn btn-sm <%= view === 'day' ? 'btn-primary' : 'btn-outline-secondary' %>"
+        href="<%= hrefs.day %>"
+        <%= view === 'day' ? 'aria-current="page"' : '' %>
+      >Día</a>
+      <a
+        class="btn btn-sm <%= view === 'week' ? 'btn-primary' : 'btn-outline-secondary' %>"
+        href="<%= hrefs.week %>"
+        <%= view === 'week' ? 'aria-current="page"' : '' %>
+      >Semana</a>
+      <a
+        class="btn btn-sm <%= view === 'month' ? 'btn-primary' : 'btn-outline-secondary' %>"
+        href="<%= hrefs.month %>"
+        <%= view === 'month' ? 'aria-current="page"' : '' %>
+      >Mes</a>
+    </div>
+    <a class="btn btn-outline-secondary btn-sm" href="<%= hrefs.prev %>" aria-label="Periodo anterior">&lt;</a>
+    <a class="btn btn-outline-secondary btn-sm" href="<%= hrefs.today %>">Hoy</a>
+    <a class="btn btn-outline-secondary btn-sm" href="<%= hrefs.next %>" aria-label="Periodo siguiente">&gt;</a>
+    <button type="button" class="btn btn-primary btn-sm" id="btn-new-event" data-date="<%= date %>">+ Evento</button>
+  </div>
+</div>

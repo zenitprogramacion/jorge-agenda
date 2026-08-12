@@ -1,0 +1,36 @@
+## 0. Branch (MANDATORY - FIRST)
+
+- [x] 0.1 Crear y cambiar a la rama `feature/task-229-calendar-day-week-month`
+
+## 1. Helpers de periodo
+
+- [x] 1.1 Añadir en `datetime.ts` helpers: `startOfWeek` (lunes), `addDays`, `addMonths` (con clamp), y resolución de rango por `view` + `date`
+- [x] 1.2 Tests unitarios de los helpers de periodo (semana lunes–domingo, navegación day/week/month, clamp de mes)
+
+## 2. Controller y query
+
+- [x] 2.1 Extender `showCalendar` para resolver `view` (`month|week|day`) + `date` (YYYY-MM-DD), con default mes + hoy; compatibilidad con `year`/`month` sin `date`
+- [x] 2.2 Calcular `from`/`to` según modo, cargar eventos con `findEventsInRange`, y renderizar `calendar/month|week|day`
+- [x] 2.3 Exponer al template: `view`, `date`, labels de periodo, `prev`/`next`/`today` links con `view`+`date` conservados
+
+## 3. UI: toolbar y vistas
+
+- [x] 3.1 Extraer partial de toolbar (selector Día | Semana | Mes, anterior/siguiente, Hoy, + Evento) reutilizable
+- [x] 3.2 Actualizar `month.ejs` para usar toolbar + links con `view=month&date=…`
+- [x] 3.3 Crear `week.ejs`: eventos agrupados por día (sin franjas horarias); chips/hover/clic → modal
+- [x] 3.4 Crear `day.ejs`: listado de eventos del día (sin franjas); mismo modal
+- [x] 3.5 Estilos mínimos en `theme.css` para listados día/semana y estado activo del selector de modo
+- [x] 3.6 Ajustar `calendar.js` si hace falta (prefill desde día/semana, selectores de celda/lista)
+
+## 4. Verificación obligatoria (agente — AGENT MUST EXECUTE)
+
+- [x] 4.1 Revisar y actualizar tests existentes afectados (controller/HTML calendar, datetime) (MANDATORY)
+- [x] 4.2 Ejecutar suite de tests + verificar estado de DB; reporte en `openspec/changes/task-229-calendar-day-week-month/reports/` patrón `YYYY-MM-DD-step-4.2-unit-test-and-db-verification.md` (MANDATORY — AGENT MUST EXECUTE)
+- [x] 4.3 Smoke HTTP/HTML con curl: `GET /`, `GET /?view=week&date=…`, `GET /?view=day&date=…`, cambio de modo conserva `date`; reporte `YYYY-MM-DD-step-4.3-curl-endpoint-testing.md` (MANDATORY — AGENT MUST EXECUTE; restaurar DB si se crean datos)
+- [x] 4.4 E2E / smoke UI: selector de modos, navegación, listados, modal create/edit desde día y semana; reporte `YYYY-MM-DD-step-4.4-e2e-testing.md` (MANDATORY — AGENT MUST EXECUTE)
+- [x] 4.5 Actualizar documentación técnica: `docs/design/ui-layout-contract.md` (tres modos + toolbar) y `docs/frontend-standards.md` si aplica (MANDATORY)
+
+## 5. Cierre
+
+- [x] 5.1 Revisar criterios de aceptación ZenTao task-229 contra la implementación
+- [ ] 5.2 Commit con prefijo `task-229:` (cuando el usuario lo pida) y dejar listo para PR

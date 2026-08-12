@@ -70,3 +70,115 @@ export function weekdayMondayFirst(year: number, month: number, day: number): nu
   const js = new Date(year, month - 1, day).getDay(); // 0=Sun
   return (js + 6) % 7;
 }
+
+export type CalendarView = 'month' | 'week' | 'day';
+
+const YMD_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+export function isValidYmd(ymd: string): boolean {
+  if (!YMD_RE.test(ymd)) return false;
+  const { year, month, day } = parseYmd(ymd);
+  if (month < 1 || month > 12 || day < 1) return false;
+  return day <= daysInMonth(year, month);
+}
+
+/** Add whole days using wall-clock local Date (no UTC shift of the YMD intent). */
+export function addDays(ymd: string, delta: number): string {
+  const { year, month, day } = parseYmd(ymd);
+  const d = new Date(year, month - 1, day + delta);
+  return ymdFromParts(d.getFullYear(), d.getMonth() + 1, d.getDate());
+}
+
+/** Add months; clamp day to last day of target month (e.g. Jan 31 → Feb 28). */
+export function addMonths(ymd: string, delta: number): string {
+  const { year, month, day } = parseYmd(ymd);
+  const target = new Date(year, month - 1 + delta, 1);
+  const ty = target.getFullYear();
+  const tm = target.getMonth() + 1;
+  const maxDay = daysInMonth(ty, tm);
+  return ymdFromParts(ty, tm, Math.min(day, maxDay));
+}
+
+/** Monday of the week that contains `ymd` (week = Mon–Sun). */
+export function startOfWeek(ymd: string): string {
+  const { year, month, day } = parseYmd(ymd);
+  const offset = weekdayMondayFirst(year, month, day);
+  return addDays(ymd, -offset);
+}
+
+export function endOfWeek(ymd: string): string {
+  return addDays(startOfWeek(ymd), 6);
+}
+
+export function parseCalendarView(raw: unknown): CalendarView | null {
+  if (raw === 'month' || raw === 'week' || raw === 'day') return raw;
+  return null;
+}
+
+/**
+ * Resolve calendar view + active date from query.
+ * Prefer `date` when valid; else derive from year/month (today if current month, else 1st).
+ */
+export function resolveCalendarState(
+  query: { view?: unknown; date?: unknown; year?: unknown; month?: unknown },
+  today: string = todayYmd(),
+): { view: CalendarView; date: string } {
+  const view = parseCalendarView(query.view) ?? 'month';
+
+  const dateRaw = typeof query.date === 'string' ? query.date : '';
+  if (isValidYmd(dateRaw)) {
+    return { view, date: dateRaw };
+  }
+
+  const year = Number(query.year);
+  const month = Number(query.month);
+  if (
+    Number.isInteger(year) &&
+    Number.isInteger(month) &&
+    year >= 1 &&
+    month >= 1 &&
+    month <= 12
+  ) {
+    const { year: ty, month: tm, day: td } = parseYmd(today);
+    if (year === ty && month === tm) {
+      return { view, date: today };
+    }
+    return { view, date: ymdFromParts(year, month, 1) };
+  }
+
+  return { view, date: today };
+}
+
+export function periodBounds(
+  view: CalendarView,
+  date: string,
+): { fromYmd: string; toYmd: string; days: string[] } {
+  if (view === 'day') {
+    return { fromYmd: date, toYmd: date, days: [date] };
+  }
+  if (view === 'week') {
+    const fromYmd = startOfWeek(date);
+    const days: string[] = [];
+    for (let i = 0; i < 7; i++) days.push(addDays(fromYmd, i));
+    return { fromYmd, toYmd: days[6], days };
+  }
+  const { year, month } = parseYmd(date);
+  const total = daysInMonth(year, month);
+  const days: string[] = [];
+  for (let d = 1; d <= total; d++) days.push(ymdFromParts(year, month, d));
+  return {
+    fromYmd: ymdFromParts(year, month, 1),
+    toYmd: ymdFromParts(year, month, total),
+    days,
+  };
+}
+
+export function shiftActiveDate(view: CalendarView, date: string, direction: -1 | 1): string {
+  if (view === 'day') return addDays(date, direction);
+  if (view === 'week') return addDays(date, direction * 7);
+  return addMonths(date, direction);
+}
+
+export function calendarHref(view: CalendarView, date: string): string {
+  return `/?view=${view}&date=${date}`;
+}

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title><%= title %> · <%= brand %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="/css/theme.css" rel="stylesheet" />
+</head>
+<body>
+  <%- include('../partials/header', { brand }) %>
+
+  <div class="app-shell">
+    <%- include('../partials/sidebar', { activeNav: 'calendar' }) %>
+
+    <main class="app-main">
+      <%- include('../partials/calendar-toolbar', { view, periodLabel, hrefs, date }) %>
+
+      <div class="category-legend-bar mb-3" aria-label="Leyenda de categorías">
+        <p class="label-md text-uppercase text-body-secondary mb-2">Categorías</p>
+        <%- include('../partials/category-legend', { categories, categoryLabels }) %>
+      </div>
+
+      <section
+        class="calendar-list-day<%= date === today ? ' is-today' : '' %>"
+        data-date="<%= date %>"
+        aria-label="Eventos del día"
+      >
+        <% if (dayEvents.length === 0) { %>
+          <p class="body-sm text-body-secondary">No hay eventos este día. Haz clic aquí o en “+ Evento” para crear uno.</p>
+        <% } %>
+        <div class="calendar-day-list-body">
+          <% dayEvents.forEach(function(ev) { %>
+            <%- include('../partials/event-chip', { ev }) %>
+          <% }) %>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <%- include('../partials/event-modal', { categories, categoryLabels }) %>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/calendar.js"></script>
+</body>
+</html>

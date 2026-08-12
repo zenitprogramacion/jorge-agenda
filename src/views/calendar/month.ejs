@@ -17,33 +17,7 @@
     <%- include('../partials/sidebar', { activeNav: 'calendar' }) %>
 
     <main class="app-main">
-      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
-        <h1 class="headline mb-0"><%= monthLabel %></h1>
-        <div class="d-flex flex-wrap align-items-center gap-2">
-          <div class="event-search position-relative">
-            <label class="visually-hidden" for="event-search-input">Buscar eventos</label>
-            <input
-              type="search"
-              id="event-search-input"
-              class="form-control form-control-sm event-search-input"
-              placeholder="Buscar eventos…"
-              autocomplete="off"
-              aria-controls="event-search-results"
-              aria-expanded="false"
-            />
-            <div
-              id="event-search-results"
-              class="event-search-results d-none"
-              role="listbox"
-              aria-label="Resultados de búsqueda"
-            ></div>
-          </div>
-          <a class="btn btn-outline-secondary btn-sm" href="/?year=<%= prev.year %>&month=<%= prev.month %>" aria-label="Mes anterior">&lt;</a>
-          <a class="btn btn-outline-secondary btn-sm" href="/">Hoy</a>
-          <a class="btn btn-outline-secondary btn-sm" href="/?year=<%= next.year %>&month=<%= next.month %>" aria-label="Mes siguiente">&gt;</a>
-          <button type="button" class="btn btn-primary btn-sm" id="btn-new-event" data-date="<%= today %>">+ Evento</button>
-        </div>
-      </div>
+      <%- include('../partials/calendar-toolbar', { view, periodLabel, hrefs, date }) %>
 
       <div class="category-legend-bar mb-3" aria-label="Leyenda de categorías">
         <p class="label-md text-uppercase text-body-secondary mb-2">Categorías</p>
@@ -61,7 +35,7 @@
             <% } else { %>
               <% const dayEvents = eventsByDate.get(cell.date) || []; %>
               <div
-                class="calendar-cell<%= cell.date === today ? ' is-today' : '' %>"
+                class="calendar-cell<%= cell.date === today ? ' is-today' : '' %><%= cell.date === date ? ' is-active-date' : '' %>"
                 data-date="<%= cell.date %>"
                 role="gridcell"
               >
@@ -70,38 +44,7 @@
                 </div>
                 <div class="calendar-cell-body">
                   <% dayEvents.forEach(function(ev) { %>
-                    <%
-                      const descText = (ev.description && String(ev.description).trim())
-                        ? String(ev.description).trim()
-                        : 'Sin descripción';
-                      const startTime = ev.startAt.slice(11, 16);
-                      const endTime = ev.endAt.slice(11, 16);
-                      const timeLabel = ev.allDay
-                        ? 'Todo el día'
-                        : ('Inicio: ' + startTime + ' · Fin: ' + endTime);
-                    %>
-                    <button
-                      type="button"
-                      class="event-chip<%= ev.categoryId == null ? ' event-chip-uncategorized' : '' %>"
-                      style="--chip-color: <%= ev.categoryColor %>"
-                      data-event-id="<%= ev.id %>"
-                      data-description="<%= descText.replace(/"/g, '&quot;') %>"
-                      data-start="<%= ev.allDay ? '' : startTime %>"
-                      data-end="<%= ev.allDay ? '' : endTime %>"
-                      data-all-day="<%= ev.allDay ? '1' : '0' %>"
-                      aria-describedby="tip-<%= ev.id %>"
-                    >
-                      <span class="event-chip-title"><%= ev.title %></span>
-                      <% if (!ev.allDay) { %>
-                        <span class="event-chip-time"><%= startTime %></span>
-                      <% } else { %>
-                        <span class="event-chip-time">Todo el día</span>
-                      <% } %>
-                      <span class="event-chip-tooltip" id="tip-<%= ev.id %>" role="tooltip">
-                        <span class="event-chip-tooltip-desc"><%= descText %></span>
-                        <span class="event-chip-tooltip-time"><%= timeLabel %></span>
-                      </span>
-                    </button>
+                    <%- include('../partials/event-chip', { ev }) %>
                   <% }) %>
                 </div>
               </div>

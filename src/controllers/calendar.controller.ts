@@ -2,12 +2,18 @@ import type { Request, Response, NextFunction } from 'express';
 import { listCategories } from '../models/category.model';
 import { findEventsInRange } from '../models/event.model';
 import {
+  calendarHref,
   daysInMonth,
   endOfDay,
+  periodBounds,
+  resolveCalendarState,
+  shiftActiveDate,
   startOfDay,
   todayYmd,
   weekdayMondayFirst,
   ymdFromParts,
+  parseYmd,
+  type CalendarView,
 } from '../utils/datetime';
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -17,12 +23,12 @@ const CATEGORY_LABELS: Record<string, string> = {
   urgent: 'Urgente',
 };
 
-function resolveMonth(req: Request): { year: number; month: number } {
-  const now = new Date();
-  const year = Number(req.query.year) || now.getFullYear();
-  const month = Number(req.query.month) || now.getMonth() + 1;
-  return { year, month };
-}
+const MONTH_NAMES = [
+  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+];
+
+const WEEKDAY_NAMES = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 
 function buildMonthGrid(year: number, month: number) {
   const totalDays = daysInMonth(year, month);
@@ -41,14 +47,33 @@ function buildMonthGrid(year: number, month: number) {
   return cells;
 }
 
+function periodLabel(view: CalendarView, date: string): string {
+  const { year, month, day } = parseYmd(date);
+  if (view === 'day') {
+    const wd = WEEKDAY_NAMES[weekdayMondayFirst(year, month, day)];
+    return `${wd} ${day} de ${MONTH_NAMES[month - 1]} ${year}`;
+  }
+  if (view === 'week') {
+    const { fromYmd, toYmd } = periodBounds('week', date);
+    const from = parseYmd(fromYmd);
+    const to = parseYmd(toYmd);
+    if (from.month === to.month) {
+      return `${from.day}–${to.day} de ${MONTH_NAMES[from.month - 1]} ${from.year}`;
+    }
+    return `${from.day} ${MONTH_NAMES[from.month - 1]} – ${to.day} ${MONTH_NAMES[to.month - 1]} ${to.year}`;
+  }
+  return `${MONTH_NAMES[month - 1]} ${year}`;
+}
+
 export async function showCalendar(req: Request, res: Response, next: NextFunction) {
   try {
-    const { year, month } = resolveMonth(req);
-    const from = startOfDay(ymdFromParts(year, month, 1));
-    const to = endOfDay(ymdFromParts(year, month, daysInMonth(year, month)));
+    const today = todayYmd();
+    const { view, date } = resolveCalendarState(req.query, today);
+    const bounds = periodBounds(view, date);
+    const from = startOfDay(bounds.fromYmd);
+    const to = endOfDay(bounds.toYmd);
     const events = await findEventsInRange(from, to);
     const categories = await listCategories();
-    const cells = buildMonthGrid(year, month);
 
     const eventsByDate = new Map<string, typeof events>();
     for (const event of events) {
@@ -58,30 +83,42 @@ export async function showCalendar(req: Request, res: Response, next: NextFuncti
       eventsByDate.set(key, list);
     }
 
-    const prevMonth = month === 1 ? 12 : month - 1;
-    const prevYear = month === 1 ? year - 1 : year;
-    const nextMonth = month === 12 ? 1 : month + 1;
-    const nextYear = month === 12 ? year + 1 : year;
+    const prevDate = shiftActiveDate(view, date, -1);
+    const nextDate = shiftActiveDate(view, date, 1);
+    const { year, month } = parseYmd(date);
 
-    const monthNames = [
-      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
-    ];
+    const template =
+      view === 'week' ? 'calendar/week' : view === 'day' ? 'calendar/day' : 'calendar/month';
 
-    res.render('calendar/month', {
+    res.render(template, {
       title: 'Calendario',
       brand: 'Schedder',
       activeNav: 'calendar',
+      view,
+      date,
+      periodLabel: periodLabel(view, date),
       year,
       month,
-      monthLabel: `${monthNames[month - 1]} ${year}`,
-      cells,
+      monthLabel: periodLabel('month', date),
+      cells: view === 'month' ? buildMonthGrid(year, month) : [],
+      weekDays: view === 'week' ? bounds.days : [],
+      dayEvents: view === 'day' ? (eventsByDate.get(date) ?? []) : [],
       eventsByDate,
       categories,
       categoryLabels: CATEGORY_LABELS,
-      today: todayYmd(),
-      prev: { year: prevYear, month: prevMonth },
-      next: { year: nextYear, month: nextMonth },
+      today,
+      weekdayNames: WEEKDAY_NAMES,
+      hrefs: {
+        day: calendarHref('day', date),
+        week: calendarHref('week', date),
+        month: calendarHref('month', date),
+        prev: calendarHref(view, prevDate),
+        next: calendarHref(view, nextDate),
+        today: calendarHref(view, today),
+      },
+      // back-compat for older links/tests if any still pass year/month
+      prev: { year: parseYmd(prevDate).year, month: parseYmd(prevDate).month },
+      next: { year: parseYmd(nextDate).year, month: parseYmd(nextDate).month },
     });
   } catch (err) {
     next(err);

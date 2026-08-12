@@ -12,16 +12,17 @@ Modelo **Fixed-Fluid**: sidebar de ancho fijo + área principal fluida.
 │  [logo]                                    [Calendario] │
 ├───────────────┬─────────────────────────────────────────┤
 │ Sidebar       │ Main (fluido)                            │
-│ (width: 280px)│  Toolbar: mes · < Hoy > · + Evento      │
+│ (width: 280px)│  Toolbar: Día|Semana|Mes · < Hoy > · +  │
 │               │  Leyenda categorías (siempre visible)   │
-│ - Calendario  │  Grid calendario                         │
+│ - Calendario  │  Vista activa (mes / semana / día)      │
 │ - Categorías  │                                          │
 └───────────────┴─────────────────────────────────────────┘
 ```
 
 - **Header** (`header_height: 64px`): marca Schedder.
 - **Sidebar** (`sidebar_width: 280px`, fondo `surface-subtle`): navegación (Calendario, Categorías). Colapsa/oculta en Compact Desktop.
-- **Main** (fondo `surface-page` blanco): toolbar del mes, **leyenda de categorías persistente**, grid del calendario — o la sección `/categories`. Padding `24px`.
+- **Main** (fondo `surface-page` blanco): toolbar con **selector de modo** (Día | Semana | Mes), navegación de periodo, **leyenda de categorías persistente**, contenido según modo — o la sección `/categories`. Padding `24px`.
+- Estado de vista: query `?view=month|week|day&date=YYYY-MM-DD` (sesión/URL; no preferencia persistente entre aperturas).
 - Create/edit de eventos: **solo modal** (no páginas HTML separadas).
 - Gestión de categorías: **página `/categories`** con modal y paleta de colores.
 
@@ -32,21 +33,25 @@ Modelo **Fixed-Fluid**: sidebar de ancho fijo + área principal fluida.
 | Header | Marca | Siempre visible |
 | Sidebar | Navegación (Calendario, Categorías) | Puede ocultarse en Compact |
 | Leyenda de categorías | Nombre + color de categorías existentes | **Siempre visible** en el calendario; vive en `<main>` |
-| Main / grid | Calendario + chips (incl. sin categoría) | Área fluida |
+| Main / calendario | Vista mes (grid), semana o día (listados) + chips | Área fluida; modo vía query `view`+`date` |
 | Main / categorías | Listado CRUD + paleta | Ruta `/categories` |
 | Overlay | Modal de evento / categoría + tooltip hover | Level 3 |
 
 ## 3. Patrones de página
 
-### 3.1 Vista de calendario (Mes)
-- **Grid de calendario** con gutter de "borde interno" de `1px`.
-- Celdas con altura mínima consistente; "hoy" con tint azul sutil.
+### 3.1 Vista de calendario (Mes / Semana / Día)
+- **Selector de modo** en toolbar: Día | Semana | Mes. Al cambiar de modo se conserva el **día activo** (`date`).
+- **Mes:** grid con gutter de "borde interno" de `1px`. Celdas con altura mínima consistente; "hoy" con tint azul sutil.
+- **Semana:** columnas o secciones por día (lunes–domingo) con eventos **listados/agrupados** (sin franjas horarias / timeline).
+- **Día:** listado de eventos del día activo (sin franjas horarias / timeline).
 - **Event chips:** hover/foco muestra descripción + hora inicio + hora fin (o “Todo el día” / “Sin descripción”); clic abre modal de edición.
-- Navegación de periodo: anterior / Hoy / siguiente.
+- Navegación de periodo: anterior / Hoy / siguiente (paso según modo: ±1 día, ±7 días, ±1 mes).
+- Create desde celda/columna/listado vacío o “+ Evento” (prefill con el día activo o el día clicado).
 
 ### 3.2 Formulario de evento (modal)
 - Overlay (Level 3) desde “+ Evento”, clic en día vacío (prefill) o chip.
-- Campos: título, descripción, inicio, fin, día completo, ubicación, categoría (**opcional**, incluye “Sin categoría”).
+- Campos: título, descripción, inicio, fin, día completo, ubicación, categoría (**opcional**).
+- Categoría: **chips horizontales** (color + nombre), selección única; incluye “Sin categoría”. **No** usar `<select>`.
 - Acciones: Guardar, Cancelar; Eliminar (solo edición, con confirmación).
 - **Sin** rutas HTML de fallback create/edit.
 

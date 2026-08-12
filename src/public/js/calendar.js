@@ -17,7 +17,6 @@
   const endDate = document.getElementById('event-end-date');
   const endTime = document.getElementById('event-end-time');
   const locationInput = document.getElementById('event-location');
-  const categoryInput = document.getElementById('event-category');
   const errorEl = document.getElementById('event-form-error');
   const deleteBtn = document.getElementById('btn-delete-event');
   const confirmDeleteBtn = document.getElementById('btn-confirm-delete');
@@ -38,6 +37,26 @@
     endTime.disabled = disabled;
   }
 
+  function getSelectedCategoryValue() {
+    const checked = form.querySelector('input[name="eventCategory"]:checked');
+    return checked ? checked.value : '';
+  }
+
+  function setSelectedCategoryValue(value) {
+    const target = value == null || value === '' ? '' : String(value);
+    const radios = form.querySelectorAll('input[name="eventCategory"]');
+    let matched = false;
+    radios.forEach((radio) => {
+      const on = radio.value === target;
+      radio.checked = on;
+      if (on) matched = true;
+    });
+    if (!matched) {
+      const none = form.querySelector('input[name="eventCategory"][value=""]');
+      if (none) none.checked = true;
+    }
+  }
+
   function resetForm() {
     form.reset();
     idInput.value = '';
@@ -46,6 +65,7 @@
     titleEl.textContent = 'Nuevo evento';
     startTime.value = '09:00';
     endTime.value = '10:00';
+    setSelectedCategoryValue('');
     toggleTimeInputs();
   }
 
@@ -73,10 +93,7 @@
     startTime.value = event.allDay ? '09:00' : event.startAt.slice(11, 16);
     endTime.value = event.allDay ? '10:00' : event.endAt.slice(11, 16);
     locationInput.value = event.location || '';
-    categoryInput.value =
-      event.categoryId == null || event.categoryId === ''
-        ? ''
-        : String(event.categoryId);
+    setSelectedCategoryValue(event.categoryId);
     deleteBtn.classList.remove('d-none');
     titleEl.textContent = 'Editar evento';
     toggleTimeInputs();
@@ -92,7 +109,7 @@
       ? `${endDate.value || startDate.value}T23:59:59`
       : `${endDate.value || startDate.value}T${endTime.value || '10:00'}:00`;
 
-    const categoryRaw = categoryInput.value;
+    const categoryRaw = getSelectedCategoryValue();
     return {
       title: titleInput.value.trim(),
       description: descInput.value.trim() || null,
@@ -109,12 +126,19 @@
     openCreate(date);
   });
 
-  document.querySelectorAll('.calendar-cell[data-date]').forEach((cell) => {
-    cell.addEventListener('click', (ev) => {
-      if (ev.target.closest('.event-chip')) return;
-      openCreate(cell.dataset.date);
+  function bindCreateOnEmpty(selector) {
+    document.querySelectorAll(selector).forEach((el) => {
+      el.addEventListener('click', (ev) => {
+        if (ev.target.closest('.event-chip')) return;
+        if (!el.dataset.date) return;
+        openCreate(el.dataset.date);
+      });
     });
-  });
+  }
+
+  bindCreateOnEmpty('.calendar-cell[data-date]');
+  bindCreateOnEmpty('.calendar-day-column[data-date]');
+  bindCreateOnEmpty('.calendar-list-day[data-date]');
 
   document.querySelectorAll('.event-chip[data-event-id]').forEach((chip) => {
     chip.addEventListener('click', (ev) => {
