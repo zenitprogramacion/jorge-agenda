@@ -3,35 +3,40 @@ import * as eventModel from '../models/event.model';
 import { findCategoryById } from '../models/category.model';
 import {
   eventInputSchema,
-  eventRangeQuerySchema,
+  eventListQuerySchema,
 } from '../validators/event.validators';
 import { fromMysqlDateTime } from '../utils/datetime';
+import type { EventItem, EventWithCategory } from '../models/types';
 
-function toApiEvent(event: {
-  id: number;
-  title: string;
-  description: string | null;
-  startAt: string;
-  endAt: string;
-  allDay: boolean;
-  location: string | null;
-  categoryId: number | null;
-  createdAt: string;
-  updatedAt: string;
-}) {
+function toApiEvent(
+  event: EventItem &
+    Partial<Pick<EventWithCategory, 'categorySlug' | 'categoryColor' | 'categoryName'>>,
+) {
+  const startAt = event.startAt.includes('T')
+    ? event.startAt
+    : fromMysqlDateTime(event.startAt);
+  const endAt = event.endAt.includes('T')
+    ? event.endAt
+    : fromMysqlDateTime(event.endAt);
+
   return {
     id: event.id,
     title: event.title,
     description: event.description,
-    startAt: event.startAt.includes('T')
-      ? event.startAt
-      : fromMysqlDateTime(event.startAt),
-    endAt: event.endAt.includes('T') ? event.endAt : fromMysqlDateTime(event.endAt),
+    startAt,
+    endAt,
     allDay: event.allDay,
     location: event.location,
     categoryId: event.categoryId,
     createdAt: event.createdAt,
     updatedAt: event.updatedAt,
+    ...(event.categorySlug
+      ? {
+          categorySlug: event.categorySlug,
+          categoryColor: event.categoryColor,
+          categoryName: event.categoryName,
+        }
+      : {}),
   };
 }
 
@@ -52,7 +57,7 @@ async function assertCategoryIfPresent(
 
 export async function listEvents(req: Request, res: Response, next: NextFunction) {
   try {
-    const parsed = eventRangeQuerySchema.safeParse(req.query);
+    const parsed = eventListQuerySchema.safeParse(req.query);
     if (!parsed.success) {
       res.status(400).json({
         error: {
@@ -62,6 +67,13 @@ export async function listEvents(req: Request, res: Response, next: NextFunction
       });
       return;
     }
+
+    if (parsed.data.mode === 'search') {
+      const events = await eventModel.findEventsByTitle(parsed.data.q);
+      res.json(events.map(toApiEvent));
+      return;
+    }
+
     const { from, to, categoryId } = parsed.data;
     const events = await eventModel.findEventsInRange(from, to, categoryId);
     res.json(events.map(toApiEvent));

@@ -71,6 +71,30 @@ export async function findEventsInRange(
   return rows.map(mapEventWithCategory);
 }
 
+/** Escape LIKE wildcards so user input is matched literally. */
+export function escapeLikePattern(raw: string): string {
+  return raw.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}
+
+export const EVENT_TITLE_SEARCH_LIMIT = 25;
+
+export async function findEventsByTitle(
+  q: string,
+  limit: number = EVENT_TITLE_SEARCH_LIMIT,
+): Promise<EventWithCategory[]> {
+  const pattern = `%${escapeLikePattern(q)}%`;
+  const [rows] = await pool.query<EventRow[]>(
+    `SELECT e.*, c.slug AS category_slug, c.color AS category_color, c.name AS category_name
+     FROM events e
+     INNER JOIN categories c ON c.id = e.category_id
+     WHERE LOWER(e.title) LIKE LOWER(?)
+     ORDER BY e.start_at ASC
+     LIMIT ?`,
+    [pattern, limit],
+  );
+  return rows.map(mapEventWithCategory);
+}
+
 export async function findEventById(id: number): Promise<EventItem | null> {
   const [rows] = await pool.query<EventRow[]>(
     'SELECT * FROM events WHERE id = ? LIMIT 1',

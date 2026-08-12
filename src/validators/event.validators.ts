@@ -68,4 +68,75 @@ export const eventRangeQuerySchema = z.object({
   categoryId: z.coerce.number().int().positive().optional(),
 });
 
+/** Listado por rango (`from`/`to`) o búsqueda por título (`q`). */
+export const eventListQuerySchema = z
+  .object({
+    q: z.string().optional(),
+    from: z.string().optional(),
+    to: z.string().optional(),
+    categoryId: z.coerce.number().int().positive().optional(),
+  })
+  .superRefine((data, ctx) => {
+    const q = (data.q ?? '').trim();
+    if (q.length > 0) {
+      if (q.length > 150) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['q'],
+          message: 'Texto de búsqueda demasiado largo',
+        });
+      }
+      return;
+    }
+
+    if (!data.from?.trim()) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['from'],
+        message: 'from es obligatorio',
+      });
+    } else {
+      try {
+        toMysqlDateTime(data.from);
+      } catch {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['from'],
+          message: 'Fecha/hora inválida',
+        });
+      }
+    }
+
+    if (!data.to?.trim()) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['to'],
+        message: 'to es obligatorio',
+      });
+    } else {
+      try {
+        toMysqlDateTime(data.to);
+      } catch {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['to'],
+          message: 'Fecha/hora inválida',
+        });
+      }
+    }
+  })
+  .transform((data) => {
+    const q = (data.q ?? '').trim();
+    if (q.length > 0) {
+      return { mode: 'search' as const, q };
+    }
+    return {
+      mode: 'range' as const,
+      from: toMysqlDateTime(data.from!),
+      to: toMysqlDateTime(data.to!),
+      categoryId: data.categoryId,
+    };
+  });
+
 export type ParsedEventInput = z.infer<typeof eventInputSchema>;
+export type ParsedEventListQuery = z.infer<typeof eventListQuerySchema>;
