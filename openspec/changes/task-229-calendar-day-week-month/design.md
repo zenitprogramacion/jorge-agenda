@@ -93,3 +93,16 @@ Schedder ya tiene calendario SSR (EJS) con **vista de mes**, navegación `?year=
 6. No cambia la lógica de query `view`+`date`, ni las vistas día/semana/mes en sí.
 
 **Qué queda inválido del diseño previo:** la decisión §5 / Goals de “selector en la toolbar” junto a nav; el selector vive en la fila de leyenda, no en la toolbar de periodo.
+
+### Corrección de Ruta (Fix) — default semana
+
+**Motivo:** El PO pide que la pestaña/modo por defecto del calendario sea **semana**, no mes.
+
+**Estrategia nueva:**
+1. En `resolveCalendarState` (o equivalente), si no viene `view` (o viene inválido), default = `week` (no `month`).
+2. `date` por defecto sigue siendo **hoy**.
+3. Compatibilidad `year`+`month` sin `view`: si el usuario llega con bookmarks viejos solo de mes, conservar comportamiento de mes cuando `year`/`month` estén presentes sin `view`; si solo abre `/` sin query, usar **semana**.
+4. Actualizar tests que asumen `GET /` → mes (p. ej. `calendar.views.test.ts`, docs UI si mencionan default mes).
+5. Links de sidebar / “Calendario” / Hoy sin `view` deben aterrizar en semana (o incluir `view=week` explícito).
+
+**Qué queda inválido:** decisión §1 “default: `view=month`”; task 2.1 “default mes + hoy”.

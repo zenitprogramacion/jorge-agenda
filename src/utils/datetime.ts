@@ -117,29 +117,33 @@ export function parseCalendarView(raw: unknown): CalendarView | null {
 
 /**
  * Resolve calendar view + active date from query.
+ * Default view is week when `view` is absent.
+ * Legacy bookmarks with year/month and no `view` keep month mode.
  * Prefer `date` when valid; else derive from year/month (today if current month, else 1st).
  */
 export function resolveCalendarState(
   query: { view?: unknown; date?: unknown; year?: unknown; month?: unknown },
   today: string = todayYmd(),
 ): { view: CalendarView; date: string } {
-  const view = parseCalendarView(query.view) ?? 'month';
+  const parsedView = parseCalendarView(query.view);
+  const year = Number(query.year);
+  const month = Number(query.month);
+  const hasLegacyMonthQuery =
+    Number.isInteger(year) &&
+    Number.isInteger(month) &&
+    year >= 1 &&
+    month >= 1 &&
+    month <= 12;
+  const view: CalendarView =
+    parsedView ?? (hasLegacyMonthQuery ? 'month' : 'week');
 
   const dateRaw = typeof query.date === 'string' ? query.date : '';
   if (isValidYmd(dateRaw)) {
     return { view, date: dateRaw };
   }
 
-  const year = Number(query.year);
-  const month = Number(query.month);
-  if (
-    Number.isInteger(year) &&
-    Number.isInteger(month) &&
-    year >= 1 &&
-    month >= 1 &&
-    month <= 12
-  ) {
-    const { year: ty, month: tm, day: td } = parseYmd(today);
+  if (hasLegacyMonthQuery) {
+    const { year: ty, month: tm } = parseYmd(today);
     if (year === ty && month === tm) {
       return { view, date: today };
     }

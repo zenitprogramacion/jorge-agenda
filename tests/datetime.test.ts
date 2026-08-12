@@ -89,7 +89,7 @@ describe('datetime periodos de calendario', () => {
       date: '2026-07-23',
     });
     expect(resolveCalendarState({}, '2026-07-23')).toEqual({
-      view: 'month',
+      view: 'week',
       date: '2026-07-23',
     });
   });

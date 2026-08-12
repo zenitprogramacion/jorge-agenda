@@ -21,7 +21,7 @@ El sistema SHALL permitir al usuario elegir entre tres modos de visualización d
 
 #### Scenario: Sin persistencia entre sesiones
 - **WHEN** el usuario cierra la aplicación y la vuelve a abrir sin parámetros de vista
-- **THEN** no se exige restaurar el último modo; basta el comportamiento por defecto de una nueva sesión (p. ej. mes y fecha de hoy)
+- **THEN** no se exige restaurar el último modo; basta el comportamiento por defecto de una nueva sesión (**semana** y fecha de hoy)
 
 ### Requirement: Día activo compartido al cambiar de modo
 El sistema SHALL mantener la misma fecha de referencia (día activo) cuando el usuario cambia entre día, semana y mes.
@@ -69,8 +69,8 @@ El sistema SHALL permitir crear y editar eventos mediante el mismo flujo modal d
 El sistema SHALL mostrar la agenda principal como una vista de calendario (no un listado plano ajeno al calendario), con modos de día, semana y mes, navegación de periodo coherente con el modo activo y acción para volver a hoy.
 
 #### Scenario: Carga inicial
-- **WHEN** el usuario abre la pantalla principal de la agenda
-- **THEN** ve un calendario con los eventos del periodo visible (por defecto el modo mes, salvo que la URL indique otro modo)
+- **WHEN** el usuario abre la pantalla principal de la agenda sin parámetros de vista
+- **THEN** ve el calendario en **modo semana** (periodo que contiene hoy), salvo que la URL indique otro modo
 
 #### Scenario: Navegación de periodo en cualquier modo
 - **WHEN** el usuario cambia al periodo anterior o siguiente, o elige Hoy, en modo día, semana o mes

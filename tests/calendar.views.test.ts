@@ -10,14 +10,15 @@ describe('Vistas HTML de calendario (día / semana / mes)', () => {
     await pool.end();
   });
 
-  it('GET / por defecto muestra mes con selector de modos', async () => {
+  it('GET / por defecto muestra semana con selector de modos', async () => {
     const res = await request(app).get('/');
     expect(res.status).toBe(200);
     expect(res.text).toContain('calendar-view-switcher');
     expect(res.text).toContain('category-legend-bar-header');
-    expect(res.text).toContain('calendar-grid');
-    expect(res.text).toContain('view=week&amp;date=');
+    expect(res.text).toContain('calendar-list-week');
+    expect(res.text).toContain('view=month&amp;date=');
     expect(res.text).toContain('view=day&amp;date=');
+    expect(res.text).toMatch(/btn-primary[^>]*>Semana</);
     const legendIdx = res.text.indexOf('category-legend-bar');
     const switcherIdx = res.text.indexOf('calendar-view-switcher');
     expect(legendIdx).toBeGreaterThan(-1);

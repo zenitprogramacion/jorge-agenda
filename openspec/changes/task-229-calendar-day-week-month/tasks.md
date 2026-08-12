@@ -42,3 +42,9 @@
 - [x] 6.3 Ajustar estilos en `theme.css` para esa fila (leyenda izquierda / switcher derecha) sin romper responsive
 - [x] 6.4 Actualizar `docs/design/ui-layout-contract.md` con la nueva colocación del selector
 - [x] 6.5 Smoke rápido: cambio de modo sigue conservando `date`; selector visible en las tres vistas en la nueva posición
+
+## 7. Fix: modo por defecto = semana
+
+- [x] 7.1 Cambiar default de `view` a `week` cuando no hay query `view` (p. ej. `GET /` → semana + hoy); documentar compat `year`/`month` sin `view` si aplica
+- [x] 7.2 Actualizar tests/docs que asumen mes por defecto (`calendar.views.test.ts`, `ui-layout-contract.md` si aplica)
+- [x] 7.3 Smoke: `GET /` renderiza vista semana con selector Semana activo; mes/día siguen accesibles por selector

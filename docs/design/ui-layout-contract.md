@@ -22,7 +22,7 @@ Modelo **Fixed-Fluid**: sidebar de ancho fijo + área principal fluida.
 - **Header** (`header_height: 64px`): marca Schedder.
 - **Sidebar** (`sidebar_width: 280px`, fondo `surface-subtle`): navegación (Calendario, Categorías). Colapsa/oculta en Compact Desktop.
 - **Main** (fondo `surface-page` blanco): toolbar de periodo (navegación + “+ Evento”), **fila de leyenda** con categorías a la izquierda y **selector de modo** (Día | Semana | Mes) a la derecha a la altura del label “Categorías”, luego el contenido según modo — o la sección `/categories`. Padding `24px`.
-- Estado de vista: query `?view=month|week|day&date=YYYY-MM-DD` (sesión/URL; no preferencia persistente entre aperturas).
+- Estado de vista: query `?view=month|week|day&date=YYYY-MM-DD` (sesión/URL; no preferencia persistente entre aperturas). **Por defecto** (sin `view`): modo **semana** + fecha de hoy. Bookmarks legacy `?year=&month=` sin `view` siguen en mes.
 - Create/edit de eventos: **solo modal** (no páginas HTML separadas).
 - Gestión de categorías: **página `/categories`** con modal y paleta de colores.
 
