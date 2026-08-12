@@ -100,4 +100,126 @@ describe('API de eventos', () => {
     const res = await request(app).get('/api/events');
     expect(res.status).toBe(400);
   });
+
+  describe('búsqueda por título (q)', () => {
+    const searchIds: number[] = [];
+
+    afterAll(async () => {
+      for (const id of searchIds) {
+        await pool.query('DELETE FROM events WHERE id = ?', [id]);
+      }
+    });
+
+    async function createSearchEvent(payload: {
+      title: string;
+      description?: string | null;
+      location?: string | null;
+      startAt: string;
+      endAt: string;
+    }) {
+      const res = await request(app)
+        .post('/api/events')
+        .send({
+          allDay: false,
+          categoryId,
+          description: payload.description ?? null,
+          location: payload.location ?? null,
+          ...payload,
+        });
+      expect(res.status).toBe(201);
+      searchIds.push(res.body.id);
+      return res.body as { id: number; title: string };
+    }
+
+    it('encuentra por coincidencia en título (case-insensitive) en cualquier fecha', async () => {
+      await createSearchEvent({
+        title: 'Alpha Standup Zenit',
+        startAt: '2025-01-15T09:00:00',
+        endAt: '2025-01-15T09:30:00',
+      });
+      await createSearchEvent({
+        title: 'Otro evento',
+        startAt: '2027-12-01T10:00:00',
+        endAt: '2027-12-01T11:00:00',
+      });
+
+      const res = await request(app).get('/api/events?q=standup');
+      expect(res.status).toBe(200);
+      expect(res.body.some((e: { title: string }) => e.title === 'Alpha Standup Zenit')).toBe(
+        true,
+      );
+      expect(res.body.every((e: { title: string }) => /standup/i.test(e.title))).toBe(true);
+    });
+
+    it('no busca en descripción ni lugar', async () => {
+      await createSearchEvent({
+        title: 'Sin match en titulo',
+        description: 'palabraunicaXYZ en desc',
+        location: null,
+        startAt: '2026-03-01T09:00:00',
+        endAt: '2026-03-01T10:00:00',
+      });
+      await createSearchEvent({
+        title: 'Sin match lugar',
+        description: null,
+        location: 'palabraunicaXYZ sala',
+        startAt: '2026-03-02T09:00:00',
+        endAt: '2026-03-02T10:00:00',
+      });
+
+      const res = await request(app).get('/api/events?q=palabraunicaXYZ');
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual([]);
+    });
+
+    it('busca desde el primer carácter', async () => {
+      await createSearchEvent({
+        title: 'Qúnico evento',
+        startAt: '2026-04-01T08:00:00',
+        endAt: '2026-04-01T09:00:00',
+      });
+
+      const res = await request(app).get(
+        `/api/events?q=${encodeURIComponent('Q')}`,
+      );
+      expect(res.status).toBe(200);
+      expect(res.body.some((e: { title: string }) => e.title === 'Qúnico evento')).toBe(true);
+    });
+
+    it('devuelve lista vacía sin coincidencias', async () => {
+      const res = await request(app).get('/api/events?q=zzzsincoincidencias999');
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual([]);
+    });
+
+    it('con q ignora from/to', async () => {
+      await createSearchEvent({
+        title: 'FueraDeRango Buscable',
+        startAt: '2030-06-15T12:00:00',
+        endAt: '2030-06-15T13:00:00',
+      });
+
+      const res = await request(app).get(
+        '/api/events?q=FueraDeRango&from=2026-01-01T00:00:00&to=2026-01-31T23:59:59',
+      );
+      expect(res.status).toBe(200);
+      expect(
+        res.body.some((e: { title: string }) => e.title === 'FueraDeRango Buscable'),
+      ).toBe(true);
+    });
+
+    it('limita resultados a 25', async () => {
+      for (let i = 0; i < 26; i += 1) {
+        await createSearchEvent({
+          title: `LimiteBusqueda ${String(i).padStart(2, '0')}`,
+          startAt: `2026-05-${String((i % 28) + 1).padStart(2, '0')}T09:00:00`,
+          endAt: `2026-05-${String((i % 28) + 1).padStart(2, '0')}T10:00:00`,
+        });
+      }
+
+      const res = await request(app).get('/api/events?q=LimiteBusqueda');
+      expect(res.status).toBe(200);
+      expect(res.body.length).toBe(25);
+    });
+  });
 });

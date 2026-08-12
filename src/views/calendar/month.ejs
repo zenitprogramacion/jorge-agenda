@@ -19,7 +19,25 @@
     <main class="app-main">
       <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
         <h1 class="headline mb-0"><%= monthLabel %></h1>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <div class="event-search position-relative">
+            <label class="visually-hidden" for="event-search-input">Buscar eventos</label>
+            <input
+              type="search"
+              id="event-search-input"
+              class="form-control form-control-sm event-search-input"
+              placeholder="Buscar eventos…"
+              autocomplete="off"
+              aria-controls="event-search-results"
+              aria-expanded="false"
+            />
+            <div
+              id="event-search-results"
+              class="event-search-results d-none"
+              role="listbox"
+              aria-label="Resultados de búsqueda"
+            ></div>
+          </div>
           <a class="btn btn-outline-secondary btn-sm" href="/?year=<%= prev.year %>&month=<%= prev.month %>" aria-label="Mes anterior">&lt;</a>
           <a class="btn btn-outline-secondary btn-sm" href="/">Hoy</a>
           <a class="btn btn-outline-secondary btn-sm" href="/?year=<%= next.year %>&month=<%= next.month %>" aria-label="Mes siguiente">&gt;</a>

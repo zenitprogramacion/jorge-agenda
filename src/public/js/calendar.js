@@ -163,4 +163,121 @@
     }
     window.location.reload();
   });
+
+  // --- Buscador de eventos por título ---
+  const searchInput = document.getElementById('event-search-input');
+  const searchResults = document.getElementById('event-search-results');
+  let searchTimer = null;
+  let searchSeq = 0;
+
+  function formatSearchWhen(event) {
+    if (event.allDay) {
+      return `${event.startAt.slice(0, 10)} · Todo el día`;
+    }
+    const day = event.startAt.slice(0, 10);
+    const start = event.startAt.slice(11, 16);
+    const end = event.endAt.slice(11, 16);
+    return `${day} · ${start}–${end}`;
+  }
+
+  function hideSearchResults() {
+    if (!searchResults || !searchInput) return;
+    searchResults.innerHTML = '';
+    searchResults.classList.add('d-none');
+    searchInput.setAttribute('aria-expanded', 'false');
+  }
+
+  function renderSearchResults(events) {
+    if (!searchResults || !searchInput) return;
+    searchResults.innerHTML = '';
+    if (!events.length) {
+      const empty = document.createElement('div');
+      empty.className = 'event-search-empty';
+      empty.textContent = 'No se encontraron eventos';
+      searchResults.appendChild(empty);
+    } else {
+      events.forEach((event) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'event-search-item';
+        btn.setAttribute('role', 'option');
+        btn.dataset.eventId = String(event.id);
+
+        const title = document.createElement('span');
+        title.className = 'event-search-item-title';
+        title.textContent = event.title;
+
+        const meta = document.createElement('span');
+        meta.className = 'event-search-item-meta';
+        const when = formatSearchWhen(event);
+        meta.textContent = event.categoryName
+          ? `${when} · ${event.categoryName}`
+          : when;
+
+        if (event.categoryColor) {
+          const swatch = document.createElement('span');
+          swatch.className = 'event-search-item-swatch';
+          swatch.style.backgroundColor = event.categoryColor;
+          btn.appendChild(swatch);
+        }
+
+        const text = document.createElement('span');
+        text.className = 'event-search-item-text';
+        text.appendChild(title);
+        text.appendChild(meta);
+        btn.appendChild(text);
+
+        btn.addEventListener('click', () => {
+          hideSearchResults();
+          openEdit(event.id);
+        });
+
+        searchResults.appendChild(btn);
+      });
+    }
+    searchResults.classList.remove('d-none');
+    searchInput.setAttribute('aria-expanded', 'true');
+  }
+
+  async function runSearch(query) {
+    const seq = ++searchSeq;
+    const res = await fetch(`/api/events?q=${encodeURIComponent(query)}`, {
+      headers: { Accept: 'application/json' },
+    });
+    if (seq !== searchSeq) return;
+    if (!res.ok) {
+      renderSearchResults([]);
+      return;
+    }
+    const events = await res.json();
+    if (seq !== searchSeq) return;
+    renderSearchResults(Array.isArray(events) ? events : []);
+  }
+
+  if (searchInput && searchResults) {
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim();
+      if (searchTimer) clearTimeout(searchTimer);
+      if (!q) {
+        searchSeq += 1;
+        hideSearchResults();
+        return;
+      }
+      searchTimer = setTimeout(() => {
+        runSearch(q);
+      }, 250);
+    });
+
+    document.addEventListener('click', (ev) => {
+      if (ev.target.closest('.event-search')) return;
+      hideSearchResults();
+    });
+
+    searchInput.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') {
+        hideSearchResults();
+        searchInput.blur();
+      }
+    });
+  }
 })();

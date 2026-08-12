@@ -20,26 +20,35 @@ paths:
   /api/events:
     get:
       tags: [events]
-      summary: Listar eventos por rango de fechas
+      summary: Listar eventos por rango de fechas o buscar por título
+      description: |
+        Con `q` no vacío (tras trim), busca por coincidencia en el título (case-insensitive)
+        sobre todos los eventos y ignora `from`/`to`. Sin `q`, exige `from` y `to` (listado por rango).
+        La búsqueda limita a 25 resultados, ordenados por `start_at` ASC.
       parameters:
+        - name: q
+          in: query
+          required: false
+          description: Texto a buscar en el título del evento (sin mínimo de caracteres)
+          schema: { type: string, maxLength: 150 }
         - name: from
           in: query
-          required: true
-          description: Inicio del rango (ISO 8601, zona local de la app)
+          required: false
+          description: Inicio del rango (ISO 8601, zona local de la app). Obligatorio si no hay `q`.
           schema: { type: string, format: date-time }
         - name: to
           in: query
-          required: true
-          description: Fin del rango (ISO 8601, zona local de la app)
+          required: false
+          description: Fin del rango (ISO 8601, zona local de la app). Obligatorio si no hay `q`.
           schema: { type: string, format: date-time }
         - name: categoryId
           in: query
           required: false
-          description: Filtrar por categoría
+          description: Filtrar por categoría (solo modo rango)
           schema: { type: integer, format: int32 }
       responses:
         '200':
-          description: Lista de eventos en el rango
+          description: Lista de eventos (rango o resultados de búsqueda)
           content:
             application/json:
               schema:
